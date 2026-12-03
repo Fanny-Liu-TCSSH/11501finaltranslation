@@ -1,0 +1,2206 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>臺中二中 - 115-1 高一期末考英文翻譯教學與 AI 練習系統</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Noto Sans TC & Inter (清晰無襯線大字體) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- html2canvas: 用於將最終診斷書轉為兩張圖片下載 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Inter"', '"Noto Sans TC"', 'system-ui', '-apple-system', 'sans-serif'],
+                    },
+                    colors: {
+                        tcssh: {
+                            cream: '#FCF9F2',      // 二中首頁溫潤米白底色
+                            card: '#FFFFFF',       // 卡片純白
+                            pink: '#EE5276',       // 校徽左翼粉紅
+                            green: '#82C353',      // 校徽中柱翠綠
+                            blue: '#6BB8E6',       // 校徽右翼水藍
+                            navy: '#1E3A6D',       // 校名深海藍
+                            dark: '#22262A',       // 導覽列深灰黑
+                            border: '#EAE3D2'      // 溫和米色邊框
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #FCF9F2;
+            color: #22262A;
+            -webkit-tap-highlight-color: transparent;
+            font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+        }
+        /* 水彩漸層裝飾背景 (呼應二中首頁主視覺) */
+        .watercolor-banner {
+            background: radial-gradient(circle at 12% 25%, rgba(238, 82, 118, 0.13) 0%, transparent 45%),
+                        radial-gradient(circle at 88% 20%, rgba(130, 195, 83, 0.15) 0%, transparent 45%),
+                        radial-gradient(circle at 50% 85%, rgba(107, 184, 230, 0.15) 0%, transparent 55%),
+                        linear-gradient(180deg, #FCF9F2 0%, #F7F2E7 100%);
+        }
+        .fade-in {
+            animation: fadeIn 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        textarea {
+            font-size: 1.15rem !important;
+            line-height: 1.65 !important;
+        }
+        /* 隱藏橫向捲軸但保留滑動功能 */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col watercolor-banner font-sans antialiased selection:bg-tcssh-blue/30">
+
+    <!-- 頂部學校風格導覽列 + 雙模式主分頁切換 -->
+    <header class="sticky top-0 z-30 bg-[#FCF9F2]/95 backdrop-blur-md border-b border-tcssh-border shadow-sm">
+        <div class="max-w-3xl mx-auto px-4 pt-3 pb-2.5 space-y-3">
+            <!-- 校徽與標題 -->
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <!-- 臺中二中校徽意向 SVG -->
+                    <div class="w-11 h-11 rounded-2xl bg-white shadow-sm border border-tcssh-border flex items-center justify-center p-1.5 shrink-0">
+                        <svg viewBox="0 0 100 100" class="w-full h-full">
+                            <path d="M42 26 C14 26, 14 74, 42 74 C33 62, 33 38, 42 26 Z" fill="#EE5276" />
+                            <path d="M58 34 C86 34, 86 78, 58 78 C67 66, 67 46, 58 34 Z" fill="#6BB8E6" />
+                            <rect x="41" y="14" width="7.5" height="72" rx="3.5" fill="#82C353" />
+                            <rect x="51.5" y="14" width="7.5" height="72" rx="3.5" fill="#82C353" />
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="text-xs font-extrabold tracking-wider text-tcssh-navy uppercase">TCSSH 115-1 期末考英文翻譯</div>
+                        <h1 class="text-lg sm:text-xl font-black text-tcssh-dark tracking-tight leading-tight">高一翻譯精講教學 ＆ AI 實戰</h1>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <div id="studentBadge" class="hidden bg-white px-3.5 py-1.5 rounded-full border border-tcssh-border text-xs sm:text-sm font-black text-tcssh-navy shadow-2xs">
+                        <span id="badgeText"></span>
+                    </div>
+                    <span class="hidden sm:inline-flex items-center px-3 py-1 rounded-full text-xs font-black bg-tcssh-navy/10 text-tcssh-navy">
+                        範圍：L07 ～ L09 (共10題)
+                    </span>
+                </div>
+            </div>
+
+            <!-- 兩大核心功能切換分頁 (教學區 <-> 練習區，登入後顯示) -->
+            <div id="mainModeTabs" class="hidden grid-cols-2 gap-2 p-1.5 rounded-2xl bg-stone-200/70 border border-tcssh-border">
+                <button id="mainTabLearn" onclick="switchMainMode('learn')" type="button"
+                    class="py-2.5 px-3 rounded-xl font-black text-base sm:text-lg transition flex items-center justify-center space-x-2 bg-tcssh-navy text-white shadow-sm">
+                    <i data-lucide="book-open-check" class="w-5 h-5"></i>
+                    <span>逐句精講教學</span>
+                </button>
+                <button id="mainTabPractice" onclick="switchMainMode('practice')" type="button"
+                    class="py-2.5 px-3 rounded-xl font-black text-base sm:text-lg transition flex items-center justify-center space-x-2 text-stone-600 hover:text-tcssh-navy">
+                    <i data-lucide="pen-tool" class="w-5 h-5"></i>
+                    <span>AI 實戰練習</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主內容區 -->
+    <main class="flex-1 max-w-3xl w-full mx-auto px-4 py-5 flex flex-col">
+
+        <!-- ======================================================== -->
+        <!-- 入口畫面：學生班級、座號、姓名登錄頁                     -->
+        <!-- ======================================================== -->
+        <section id="loginView" class="my-auto fade-in">
+            <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-md border border-tcssh-border relative overflow-hidden">
+                <!-- 頂部三色裝飾條 -->
+                <div class="absolute top-0 left-0 right-0 h-2 flex">
+                    <div class="w-1/3 bg-tcssh-pink"></div>
+                    <div class="w-1/3 bg-tcssh-green"></div>
+                    <div class="w-1/3 bg-tcssh-blue"></div>
+                </div>
+
+                <div class="text-center mb-6 pt-2">
+                    <span class="inline-flex items-center px-3.5 py-1 rounded-full text-sm font-black bg-tcssh-navy/10 text-tcssh-navy mb-3">
+                        <i data-lucide="sparkles" class="w-4 h-4 mr-1.5 text-tcssh-pink"></i>
+                        逐句色標拆解 ‧ AI 批改 ‧ 五向度雷達圖診斷
+                    </span>
+                    <h2 class="text-2xl sm:text-3xl font-black text-tcssh-navy tracking-tight">115-1 高一期末考翻譯特訓</h2>
+                    <p class="text-sm sm:text-base font-bold text-stone-500 mt-1">請先輸入您的班級、座號與姓名，完成練習後成績將自動登錄</p>
+                </div>
+
+                <!-- 學生資訊表單 (班級、座號、姓名分開) -->
+                <div class="space-y-4 bg-[#FCF9F2] p-5 rounded-2xl border border-tcssh-border mb-6">
+                    <div class="text-sm font-black text-tcssh-navy flex items-center">
+                        <i data-lucide="user-check" class="w-4 h-4 mr-1.5 text-tcssh-pink"></i>
+                        學生身份登錄（班級、座號、姓名請分開填寫）
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div>
+                            <label for="classInput" class="block text-sm font-extrabold text-stone-700 mb-1">班級 <span class="text-tcssh-pink">*</span></label>
+                            <input type="text" id="classInput" placeholder="例：101" 
+                                class="w-full px-4 py-3 rounded-xl border border-stone-300 bg-white text-lg font-bold text-stone-800 focus:outline-none focus:ring-2 focus:ring-tcssh-navy">
+                        </div>
+                        <div>
+                            <label for="seatInput" class="block text-sm font-extrabold text-stone-700 mb-1">座號 <span class="text-tcssh-pink">*</span></label>
+                            <input type="text" id="seatInput" inputmode="numeric" placeholder="例：05" 
+                                class="w-full px-4 py-3 rounded-xl border border-stone-300 bg-white text-lg font-bold text-stone-800 focus:outline-none focus:ring-2 focus:ring-tcssh-navy">
+                        </div>
+                        <div>
+                            <label for="studentNameInput" class="block text-sm font-extrabold text-stone-700 mb-1">姓名 <span class="text-tcssh-pink">*</span></label>
+                            <input type="text" id="studentNameInput" placeholder="例：王小明" 
+                                class="w-full px-4 py-3 rounded-xl border border-stone-300 bg-white text-lg font-bold text-stone-800 focus:outline-none focus:ring-2 focus:ring-tcssh-navy">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 雙入口按鈕：先看逐句精講 或 直接進入AI實戰 -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <button onclick="enterApp('learn')" type="button"
+                        class="py-4 px-5 rounded-2xl bg-tcssh-navy hover:bg-[#152C55] active:scale-[0.99] text-white font-black text-lg shadow-lg shadow-tcssh-navy/20 transition flex items-center justify-center space-x-2">
+                        <i data-lucide="book-open-check" class="w-5 h-5 text-tcssh-blue"></i>
+                        <span>進入逐句精講教學</span>
+                    </button>
+                    <button onclick="enterApp('practice')" type="button"
+                        class="py-4 px-5 rounded-2xl bg-tcssh-green hover:bg-[#71B043] active:scale-[0.99] text-white font-black text-lg shadow-lg shadow-tcssh-green/20 transition flex items-center justify-center space-x-2">
+                        <i data-lucide="pen-tool" class="w-5 h-5"></i>
+                        <span>直接開始 AI 實戰練習</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================================================== -->
+        <!-- 模式一：逐句精講教學區 (Teaching & Lexical Chunks)       -->
+        <!-- ======================================================== -->
+        <section id="learnView" class="hidden space-y-5 fade-in">
+            <!-- 課次獨立分頁切換列 (L07 / L08 / L09 / 全部) -->
+            <div class="bg-white rounded-2xl p-3 shadow-sm border border-tcssh-border">
+                <div class="text-xs font-extrabold text-stone-400 mb-2 px-1">選擇要預習／複習的課次：</div>
+                <div class="grid grid-cols-4 gap-2">
+                    <button onclick="selectLearnLesson('L07')" id="learnLessonBtn_L07" type="button"
+                        class="py-2.5 px-2 rounded-xl font-black text-sm sm:text-base transition bg-tcssh-pink text-white shadow-xs">
+                        L07 <span class="block sm:inline text-xs font-bold opacity-90">(1-3題)</span>
+                    </button>
+                    <button onclick="selectLearnLesson('L08')" id="learnLessonBtn_L08" type="button"
+                        class="py-2.5 px-2 rounded-xl font-black text-sm sm:text-base transition bg-[#FCF9F2] text-stone-700 hover:bg-stone-100 border border-tcssh-border">
+                        L08 <span class="block sm:inline text-xs font-bold opacity-75">(4-6題)</span>
+                    </button>
+                    <button onclick="selectLearnLesson('L09')" id="learnLessonBtn_L09" type="button"
+                        class="py-2.5 px-2 rounded-xl font-black text-sm sm:text-base transition bg-[#FCF9F2] text-stone-700 hover:bg-stone-100 border border-tcssh-border">
+                        L09 <span class="block sm:inline text-xs font-bold opacity-75">(7-10題)</span>
+                    </button>
+                    <button onclick="selectLearnLesson('ALL')" id="learnLessonBtn_ALL" type="button"
+                        class="py-2.5 px-2 rounded-xl font-black text-sm sm:text-base transition bg-[#FCF9F2] text-stone-700 hover:bg-stone-100 border border-tcssh-border">
+                        全範圍 <span class="block sm:inline text-xs font-bold opacity-75">(10題)</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 課次學習重點導覽小卡 -->
+            <div id="lessonIntroBanner" class="bg-white rounded-2xl p-4 sm:p-5 border-l-4 border-l-tcssh-pink border border-tcssh-border shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <div id="lessonIntroTitle" class="text-lg font-black text-tcssh-navy">L07 核心主題：使役動詞被動 ＆ 分詞構句</div>
+                    <p id="lessonIntroDesc" class="text-sm font-bold text-stone-500 mt-0.5">掌握 have + O + Vpp（請人做某事）與疑問詞 + to VR 語塊搭配。</p>
+                </div>
+                <button id="practiceThisLessonBtn" onclick="jumpToLessonPractice()" type="button"
+                    class="px-4 py-2.5 rounded-xl bg-tcssh-navy hover:bg-[#152C55] text-white font-black text-sm shadow-sm transition flex items-center justify-center space-x-1.5 shrink-0 active:scale-95">
+                    <i data-lucide="play" class="w-4 h-4"></i>
+                    <span id="practiceThisLessonText">直接練習 L07</span>
+                </button>
+            </div>
+
+            <!-- 語法成分色標圖例卡 (主詞 / 動詞 / 受詞 / 副詞與修飾語) -->
+            <div class="bg-white/90 rounded-2xl px-4 py-3 border border-tcssh-border shadow-2xs flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-black text-stone-500 flex items-center">
+                    <i data-lucide="palette" class="w-3.5 h-3.5 mr-1.5 text-tcssh-navy"></i>
+                    中文句構色標：
+                </span>
+                <div class="flex flex-wrap items-center gap-2 text-xs sm:text-sm font-black">
+                    <span class="px-2.5 py-0.5 rounded-md bg-sky-100 text-sky-900 border-b-2 border-sky-500">主詞 (S)</span>
+                    <span class="px-2.5 py-0.5 rounded-md bg-rose-100 text-rose-900 border-b-2 border-rose-500">動詞 (V)</span>
+                    <span class="px-2.5 py-0.5 rounded-md bg-emerald-100 text-emerald-900 border-b-2 border-emerald-500">受詞 (O)</span>
+                    <span class="px-2.5 py-0.5 rounded-md bg-amber-100 text-amber-900 border-b-2 border-amber-500">副詞／修飾語 (Adv/Mod)</span>
+                </div>
+            </div>
+
+            <!-- 逐句拆解教學卡片容器 -->
+            <div id="teachingCardsContainer" class="space-y-5"></div>
+        </section>
+
+        <!-- ======================================================== -->
+        <!-- 模式二：AI 實戰練習區 (Practice & Diagnostic Report)     -->
+        <!-- ======================================================== -->
+        <section id="practiceView" class="hidden flex-col space-y-5 fade-in">
+
+            <!-- 2A. 練習模式與課次獨立選擇分頁 -->
+            <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-tcssh-border space-y-3">
+                <div class="flex items-center justify-between px-1">
+                    <span class="text-xs font-extrabold text-stone-500 flex items-center">
+                        <i data-lucide="layers" class="w-3.5 h-3.5 mr-1 text-tcssh-navy"></i>
+                        選擇練習題組（切換後立即出題）：
+                    </span>
+                    <span id="practiceModeBadge" class="text-xs font-black text-tcssh-navy bg-tcssh-blue/20 px-2.5 py-0.5 rounded-full">
+                        目前：全範圍隨機 5 題特訓
+                    </span>
+                </div>
+
+                <!-- 課次與隨機練習分頁按鈕 -->
+                <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+                    <button onclick="selectPracticeMode('RANDOM_5')" id="pracTab_RANDOM_5" type="button"
+                        class="py-2.5 px-2.5 rounded-xl font-black text-sm transition bg-tcssh-navy text-white shadow-xs flex items-center justify-center space-x-1">
+                        <i data-lucide="shuffle" class="w-4 h-4 text-tcssh-blue"></i>
+                        <span>隨機5題</span>
+                    </button>
+                    <button onclick="selectPracticeMode('RANDOM_ALL')" id="pracTab_RANDOM_ALL" type="button"
+                        class="py-2.5 px-2.5 rounded-xl font-black text-sm transition bg-[#FCF9F2] text-stone-700 hover:bg-stone-100 border border-tcssh-border flex items-center justify-center space-x-1">
+                        <i data-lucide="flame" class="w-4 h-4 text-tcssh-pink"></i>
+                        <span>全10題隨機</span>
+                    </button>
+                    <button onclick="selectPracticeMode('L07')" id="pracTab_L07" type="button"
+                        class="py-2.5 px-2.5 rounded-xl font-black text-sm transition bg-[#FCF9F2] text-stone-700 hover:bg-stone-100 border border-tcssh-border">
+                        L07 專練 (3題)
+                    </button>
+                    <button onclick="selectPracticeMode('L08')" id="pracTab_L08" type="button"
+                        class="py-2.5 px-2.5 rounded-xl font-black text-sm transition bg-[#FCF9F2] text-stone-700 hover:bg-stone-100 border border-tcssh-border">
+                        L08 專練 (3題)
+                    </button>
+                    <button onclick="selectPracticeMode('L09')" id="pracTab_L09" type="button"
+                        class="col-span-2 sm:col-span-1 py-2.5 px-2.5 rounded-xl font-black text-sm transition bg-[#FCF9F2] text-stone-700 hover:bg-stone-100 border border-tcssh-border">
+                        L09 專練 (4題)
+                    </button>
+                </div>
+            </div>
+
+            <!-- 2B. 單題作答介面 -->
+            <div id="quizActiveArea" class="space-y-4">
+                <!-- 進度條與題號資訊 -->
+                <div class="bg-white rounded-2xl p-4 shadow-sm border border-tcssh-border">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-base font-extrabold text-tcssh-navy flex items-center flex-wrap gap-1.5">
+                            <span id="currentQBadge" class="inline-flex items-center justify-center bg-tcssh-navy text-white text-sm font-black px-3 py-1 rounded-lg">第 1 / 5 題</span>
+                            <span id="lessonTagBadge" class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-black bg-tcssh-pink/15 text-tcssh-pink">L07 ‧ 題庫 #1</span>
+                        </span>
+                        <span id="scoreTracker" class="text-sm font-extrabold text-tcssh-green bg-tcssh-green/10 px-3 py-1 rounded-full">
+                            目前平均：--
+                        </span>
+                    </div>
+                    <div class="w-full h-3 bg-stone-100 rounded-full overflow-hidden flex">
+                        <div id="progressBar" class="bg-gradient-to-r from-tcssh-pink via-tcssh-green to-tcssh-blue h-full transition-all duration-500 rounded-full" style="width: 20%"></div>
+                    </div>
+                </div>
+
+                <!-- 題目卡片 -->
+                <div class="bg-white rounded-3xl p-6 sm:p-7 shadow-md border border-tcssh-border space-y-5 relative overflow-hidden">
+                    <!-- 連貫式翻譯提示徽章 (僅第9-10題顯示) -->
+                    <div id="coherentBanner" class="hidden p-3 rounded-xl bg-tcssh-blue/15 border border-tcssh-blue/30 text-xs sm:text-sm font-extrabold text-tcssh-navy flex items-center space-x-2">
+                        <i data-lucide="link" class="w-4 h-4 text-tcssh-navy shrink-0"></i>
+                        <span>【L09 連貫式翻譯題組 (第 9-10 題)】兩句語意連貫，請留意前後文代名詞與名詞一致性！</span>
+                    </div>
+
+                    <!-- 題目中文 -->
+                    <div>
+                        <div class="text-xs font-extrabold uppercase tracking-wider text-stone-400 mb-1">請將下列中文翻譯為英文句子：</div>
+                        <h3 id="questionChinese" class="text-2xl sm:text-3xl font-black text-stone-900 leading-snug tracking-tight">
+                            載入題目中...
+                        </h3>
+                    </div>
+
+                    <!-- 求救提示按鈕與提示區 -->
+                    <div>
+                        <div class="flex items-center justify-between flex-wrap gap-2">
+                            <button id="sosBtn" onclick="toggleHint()" type="button"
+                                class="inline-flex items-center space-x-2 px-4 py-2.5 rounded-xl bg-tcssh-pink/10 hover:bg-tcssh-pink/20 text-tcssh-pink font-extrabold text-base border border-tcssh-pink/30 transition active:scale-95">
+                                <i data-lucide="life-buoy" class="w-5 h-5"></i>
+                                <span id="sosBtnText">求救提示 (Lexical Chunks 語塊)</span>
+                            </button>
+                            <span id="hintUsedTag" class="hidden text-xs font-bold text-tcssh-pink bg-tcssh-pink/10 px-2.5 py-1 rounded-md">
+                                已開啟語塊提示
+                            </span>
+                        </div>
+
+                        <!-- 展開的關鍵字提示卡片 -->
+                        <div id="hintBox" class="hidden mt-3 p-4 rounded-2xl bg-[#FCF9F2] border-2 border-dashed border-tcssh-pink/40 fade-in">
+                            <div class="text-xs font-extrabold text-tcssh-pink mb-2 flex items-center">
+                                <i data-lucide="lightbulb" class="w-4 h-4 mr-1"></i>
+                                本句核心 Lexical Chunks（點擊語塊可直接插入輸入框）：
+                            </div>
+                            <div id="hintPills" class="flex flex-wrap gap-2"></div>
+                        </div>
+                    </div>
+
+                    <!-- 學生英文作答區 -->
+                    <div class="space-y-2">
+                        <div class="flex justify-between items-center">
+                            <label for="answerInput" class="text-sm font-extrabold text-tcssh-navy">您的英文翻譯作答：</label>
+                            <button onclick="clearAnswer()" type="button" class="text-xs font-bold text-stone-400 hover:text-stone-600">清空重寫</button>
+                        </div>
+                        <textarea id="answerInput" rows="3" 
+                            placeholder="請在此輸入完整英文句子（注意字首大寫、時態、語塊搭配與句尾標點）..."
+                            class="w-full p-4 rounded-2xl border-2 border-stone-300 focus:border-tcssh-navy focus:ring-4 focus:ring-tcssh-navy/10 bg-[#FCF9F2] text-stone-900 font-semibold placeholder:text-stone-400 placeholder:font-normal transition outline-none resize-none"
+                            autocapitalize="sentences" autocomplete="off" spellcheck="false"></textarea>
+                    </div>
+
+                    <!-- 送出批改按鈕 -->
+                    <div id="submitBtnContainer">
+                        <button id="submitBtn" onclick="submitCurrentAnswer()" type="button"
+                            class="w-full py-4 px-6 rounded-2xl bg-tcssh-navy hover:bg-[#152C55] active:scale-[0.99] text-white font-black text-xl shadow-lg shadow-tcssh-navy/20 transition flex items-center justify-center space-x-2">
+                            <i data-lucide="sparkles" class="w-6 h-6 text-tcssh-blue"></i>
+                            <span>送出請 AI 老師批改</span>
+                        </button>
+                    </div>
+
+                    <!-- AI 批改載入中狀態 -->
+                    <div id="gradingLoading" class="hidden py-8 text-center space-y-3 fade-in">
+                        <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-tcssh-blue/15 text-tcssh-navy animate-bounce">
+                            <i data-lucide="bot" class="w-8 h-8"></i>
+                        </div>
+                        <div class="text-lg font-extrabold text-tcssh-navy">AI 老師正在批改您的句子...</div>
+                        <p class="text-sm font-medium text-stone-500">正在比對期末考標準答案、檢查 Lexical Chunks 與文法盲區</p>
+                    </div>
+
+                    <!-- AI 批改結果回饋區塊 -->
+                    <div id="feedbackCard" class="hidden space-y-4 pt-2 border-t-2 border-stone-100 fade-in">
+                        <!-- 分數與總評標頭 -->
+                        <div id="feedbackBanner" class="p-4 rounded-2xl flex items-center justify-between border">
+                            <div class="flex items-center space-x-3">
+                                <div id="scoreCircle" class="w-14 h-14 rounded-2xl flex flex-col items-center justify-center font-black text-white shadow-sm shrink-0">
+                                    <span id="feedbackScore" class="text-2xl leading-none">100</span>
+                                    <span class="text-[10px] opacity-90">分</span>
+                                </div>
+                                <div>
+                                    <div id="feedbackStatusTitle" class="text-lg font-black">表現優異！</div>
+                                    <p id="feedbackEncourage" class="text-sm font-medium opacity-90">完全命中本題期末考核心考點</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 條列式 AI 批改回饋 -->
+                        <div class="bg-[#FCF9F2] p-4 sm:p-5 rounded-2xl border border-tcssh-border space-y-4">
+                            <div>
+                                <div class="text-xs font-extrabold text-tcssh-navy mb-2 flex items-center">
+                                    <i data-lucide="list-filter" class="w-4 h-4 mr-1 text-tcssh-blue"></i>
+                                    💡 AI 老師條列式批改回饋：
+                                </div>
+                                <ul id="feedbackBulletList" class="space-y-2.5 text-base sm:text-lg font-bold text-stone-800 leading-relaxed"></ul>
+                            </div>
+
+                            <!-- 錯字或文法修正列表 -->
+                            <div id="correctionListWrap" class="hidden pt-3 border-t border-stone-200/80">
+                                <div class="text-xs font-extrabold text-tcssh-pink mb-2">🔍 拼字與文法盲區勘誤對照：</div>
+                                <ul id="correctionList" class="space-y-2 text-base font-bold text-stone-800"></ul>
+                            </div>
+                        </div>
+
+                        <!-- 標準參考答案與本題老師叮嚀 -->
+                        <div class="bg-tcssh-navy/5 p-4 rounded-2xl border border-tcssh-navy/15 space-y-2.5">
+                            <div>
+                                <span class="inline-block text-xs font-black uppercase tracking-wider bg-tcssh-navy text-white px-2.5 py-0.5 rounded-md mb-1">標準參考答案</span>
+                                <p id="referenceAnswerText" class="text-lg sm:text-xl font-extrabold text-tcssh-navy leading-snug select-all"></p>
+                            </div>
+                            <div class="pt-2 border-t border-tcssh-navy/10">
+                                <div class="text-xs font-extrabold text-stone-600 mb-1">📌 本題期末考必考盲區提醒：</div>
+                                <div id="teacherRuleReminder" class="text-sm sm:text-base font-bold text-stone-700 leading-relaxed"></div>
+                            </div>
+                        </div>
+
+                        <!-- 下一題或看診斷書按鈕 -->
+                        <div class="flex gap-3 pt-1">
+                            <button onclick="retryCurrentQuestion()" type="button"
+                                class="px-4 py-4 rounded-2xl bg-stone-100 hover:bg-stone-200 text-stone-700 font-extrabold text-base transition flex items-center justify-center shrink-0">
+                                <i data-lucide="rotate-ccw" class="w-5 h-5 mr-1.5"></i>
+                                重練本題
+                            </button>
+                            <button id="nextBtn" onclick="nextQuestion()" type="button"
+                                class="flex-1 py-4 px-6 rounded-2xl bg-tcssh-green hover:bg-[#71B043] active:scale-[0.99] text-white font-black text-xl shadow-lg shadow-tcssh-green/25 transition flex items-center justify-center space-x-2">
+                                <span id="nextBtnText">下一題</span>
+                                <i data-lucide="chevron-right" class="w-6 h-6"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2C. 最終診斷證明畫面 (完成題組後顯示，拆分為兩張黃金比例卡片) -->
+            <div id="reportScreen" class="hidden space-y-6 fade-in">
+                
+                <!-- 【第一張圖】：分數、五向度雷達圖、條列診斷與痛點分析 -->
+                <div id="reportPart1Capture" class="bg-white rounded-3xl p-6 sm:p-8 shadow-md border border-tcssh-border relative overflow-hidden">
+                    <div class="absolute top-0 left-0 right-0 h-2.5 flex">
+                        <div class="w-1/3 bg-tcssh-pink"></div>
+                        <div class="w-1/3 bg-tcssh-green"></div>
+                        <div class="w-1/3 bg-tcssh-blue"></div>
+                    </div>
+
+                    <!-- 診斷書標頭 (Part 1) -->
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-tcssh-border pt-2">
+                        <div>
+                            <div class="inline-flex items-center space-x-1.5 text-xs font-black uppercase tracking-wider text-tcssh-pink bg-tcssh-pink/10 px-3 py-1 rounded-full mb-2">
+                                <i data-lucide="clipboard-check" class="w-4 h-4"></i>
+                                <span>TCSSH Final Exam Translation Report (1/2)</span>
+                            </div>
+                            <h2 class="text-2xl sm:text-3xl font-black text-tcssh-navy">期末考翻譯學習診斷證明</h2>
+                            <p id="reportStudentMeta" class="text-base font-bold text-stone-500 mt-1"></p>
+                        </div>
+                        <div class="flex items-center space-x-4 bg-[#FCF9F2] px-5 py-3.5 rounded-2xl border border-tcssh-border self-start sm:self-auto">
+                            <div>
+                                <div class="text-xs font-extrabold text-stone-500" id="reportScoreLabel">本回平均得分</div>
+                                <div class="text-xs font-bold text-stone-400" id="reportHintSummary">求救提示：0 題</div>
+                            </div>
+                            <div id="finalAvgScore" class="text-4xl font-black text-tcssh-navy">95</div>
+                        </div>
+                    </div>
+
+                    <!-- AI 綜合弱點診斷載入區 -->
+                    <div id="diagnosticLoading" class="py-8 text-center space-y-3">
+                        <div class="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-tcssh-pink/15 text-tcssh-pink animate-pulse">
+                            <i data-lucide="stethoscope" class="w-7 h-7"></i>
+                        </div>
+                        <div class="text-lg font-extrabold text-tcssh-navy">AI 正在彙整您的翻譯習慣與盲區痛點...</div>
+                    </div>
+
+                    <!-- AI 綜合弱點診斷內容 (第一張圖：雷達圖 + 痛點分析) -->
+                    <div id="diagnosticContent" class="hidden space-y-6 mt-6">
+                        <!-- 五向度翻譯痛點雷達圖區塊 -->
+                        <div class="bg-[#FCF9F2] p-5 sm:p-6 rounded-2xl border-2 border-tcssh-border space-y-4">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                <h3 class="text-xl font-black text-tcssh-navy flex items-center">
+                                    <i data-lucide="radar" class="w-6 h-6 mr-2 text-tcssh-blue"></i>
+                                    翻譯五大向度能力雷達圖
+                                </h3>
+                                <span id="weakestDimensionBadge" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-black bg-tcssh-pink/15 text-tcssh-pink">
+                                    最需加強痛點：分析中
+                                </span>
+                            </div>
+
+                            <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+                                <div class="md:col-span-7 flex justify-center">
+                                    <div id="radarChartContainer" class="w-full max-w-[320px] aspect-square flex items-center justify-center"></div>
+                                </div>
+                                <div id="radarScoreLegend" class="md:col-span-5 space-y-2.5"></div>
+                            </div>
+                        </div>
+
+                        <!-- 三大核心提醒卡片 (痛點分析) -->
+                        <div class="bg-gradient-to-br from-[#FCF9F2] to-white p-5 sm:p-6 rounded-2xl border-2 border-tcssh-navy/15 space-y-4">
+                            <h3 class="text-xl font-black text-tcssh-navy flex items-center">
+                                <i data-lucide="alert-triangle" class="w-6 h-6 mr-2 text-tcssh-pink"></i>
+                                您寫翻譯最容易錯、期末考前必看痛點診斷：
+                            </h3>
+                            <ul id="diagOverallBullets" class="space-y-2 text-base sm:text-lg font-bold text-stone-700 leading-relaxed"></ul>
+                            
+                            <div class="grid grid-cols-1 gap-3 pt-2" id="diagWeaknessCards"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 【第二張圖】：考前確認清單 (Checklist) 與作答批改明細 -->
+                <div id="reportPart2Capture" class="bg-white rounded-3xl p-6 sm:p-8 shadow-md border border-tcssh-border relative overflow-hidden space-y-6">
+                    <div class="absolute top-0 left-0 right-0 h-2.5 flex">
+                        <div class="w-1/3 bg-tcssh-pink"></div>
+                        <div class="w-1/3 bg-tcssh-green"></div>
+                        <div class="w-1/3 bg-tcssh-blue"></div>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-tcssh-border pt-2">
+                        <div>
+                            <div class="inline-flex items-center space-x-1.5 text-xs font-black uppercase tracking-wider text-tcssh-navy bg-tcssh-navy/10 px-3 py-1 rounded-full mb-1.5">
+                                <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
+                                <span>TCSSH Final Exam Translation Report (2/2)</span>
+                            </div>
+                            <h3 class="text-xl sm:text-2xl font-black text-tcssh-navy">考前確認清單 ＆ 作答批改明細</h3>
+                        </div>
+                        <div id="reportStudentMetaPart2" class="text-sm font-extrabold text-stone-600 bg-[#FCF9F2] px-4 py-2 rounded-xl border border-tcssh-border self-start sm:self-auto"></div>
+                    </div>
+
+                    <!-- 考前確認清單 -->
+                    <div class="bg-tcssh-pink/5 p-5 rounded-2xl border border-tcssh-pink/20">
+                        <h4 class="text-base font-black text-tcssh-pink mb-3 flex items-center">
+                            <i data-lucide="check-square" class="w-5 h-5 mr-2"></i>
+                            期末考進考場前最後確認清單 (Checklist)
+                        </h4>
+                        <div id="diagChecklist" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-base font-bold text-stone-800"></div>
+                    </div>
+
+                    <!-- 逐題作答紀錄回顧 -->
+                    <div class="space-y-3">
+                        <h3 class="text-lg font-black text-tcssh-navy flex items-center">
+                            <i data-lucide="list-checks" class="w-5 h-5 mr-2 text-tcssh-blue"></i>
+                            本回作答與批改明細回顧
+                        </h3>
+                        <div id="questionReviewList" class="space-y-3"></div>
+                    </div>
+                </div>
+
+                <!-- 底部動作按鈕區：下載兩張圖片 / 重新練習 / 回到教學 -->
+                <div id="reportActionButtons" class="bg-white rounded-3xl p-5 sm:p-6 shadow-md border border-tcssh-border space-y-3">
+                    <div class="text-xs font-extrabold text-stone-500 text-center">
+                        📸 診斷證明已自動分為「圖① 雷達圖與痛點分析」與「圖② 作答明細」兩張適中圖片：
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <button id="downloadPart1Btn" onclick="downloadSingleReportImage(1)" type="button"
+                            class="py-3.5 px-4 rounded-2xl bg-tcssh-pink hover:bg-[#d94366] text-white font-black text-base shadow-md shadow-tcssh-pink/20 transition flex items-center justify-center space-x-2 active:scale-[0.99]">
+                            <i data-lucide="image-down" class="w-5 h-5"></i>
+                            <span id="downloadPart1Text">下載圖①：雷達圖與痛點分析</span>
+                        </button>
+                        <button id="downloadPart2Btn" onclick="downloadSingleReportImage(2)" type="button"
+                            class="py-3.5 px-4 rounded-2xl bg-tcssh-blue hover:bg-[#52a3d4] text-white font-black text-base shadow-md shadow-tcssh-blue/20 transition flex items-center justify-center space-x-2 active:scale-[0.99]">
+                            <i data-lucide="image-down" class="w-5 h-5"></i>
+                            <span id="downloadPart2Text">下載圖②：確認清單與明細</span>
+                        </button>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                        <button id="downloadBothBtn" onclick="downloadBothReportImages()" type="button"
+                            class="py-3.5 px-4 rounded-2xl bg-tcssh-green hover:bg-[#71B043] text-white font-black text-base shadow-md shadow-tcssh-green/20 transition flex items-center justify-center space-x-2 active:scale-[0.99]">
+                            <i data-lucide="images" class="w-5 h-5"></i>
+                            <span id="downloadBothText">一鍵下載全部兩張圖片</span>
+                        </button>
+                        <button onclick="restartCurrentPractice()" type="button"
+                            class="py-3.5 px-4 rounded-2xl bg-tcssh-navy hover:bg-[#152C55] text-white font-black text-base shadow-md shadow-tcssh-navy/20 transition flex items-center justify-center space-x-2 active:scale-[0.99]">
+                            <i data-lucide="refresh-cw" class="w-5 h-5"></i>
+                            <span>重新練習本題組</span>
+                        </button>
+                    </div>
+                    <!-- Google 試算表自動同步狀態提示列 -->
+                    <div id="sheetSyncStatus" class="hidden mt-2 p-3 rounded-xl bg-tcssh-green/10 border border-tcssh-green/30 text-center text-sm font-extrabold text-tcssh-navy">
+                        ✅ 您的練習成績、雷達圖分析與作答明細已自動登錄至老師的雲端試算表！
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- 頁尾資訊 -->
+    <footer class="max-w-3xl w-full mx-auto px-4 py-4 text-center text-xs font-bold text-stone-400">
+        臺中市立臺中第二高級中等學校 ‧ 115-1 高一英文科期末考翻譯教學與 AI 練習系統
+    </footer>
+
+    <!-- 頂部通知 Toast -->
+    <div id="toastBox" class="fixed top-24 left-1/2 -translate-x-1/2 z-50 hidden px-5 py-3 rounded-2xl bg-tcssh-dark text-white font-bold text-base shadow-xl flex items-center space-x-2">
+        <i data-lucide="info" class="w-5 h-5 text-tcssh-blue"></i>
+        <span id="toastMessage">通知訊息</span>
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. 課次導覽與 115-1 高一期末考翻譯題庫 (L07 ~ L09 共 10 題)
+        // ==========================================
+        const LESSON_META = {
+            L07: {
+                title: "L07 核心主題：使役動詞被動 ＆ 分詞構句",
+                desc: "掌握 have + O + Vpp（請人做某事）、疑問詞 + to VR，以及主動分詞構句（Facing...）。"
+            },
+            L08: {
+                title: "L08 核心主題：雙重比較級 ＆ 目的子句 so that",
+                desc: "熟練 The more..., the more... 倒裝語序、avoid + V-ing 與 suggest 接原形動詞用法。"
+            },
+            L09: {
+                title: "L09 核心主題：對比連詞 whereas ＆ 連貫式分詞構句",
+                desc: "練習 whereas 對比句型、call attention to 搭配，以及第 9-10 題連貫式翻譯前後呼應。"
+            },
+            ALL: {
+                title: "全範圍總複習：L07 ～ L09 完整 10 題逐句精講",
+                desc: "依序檢視期末考三大課次所有翻譯句型、語法色標拆解與高一常犯盲區避雷。"
+            }
+        };
+
+        const QUESTION_BANK = [
+            {
+                id: 1,
+                lesson: "L07",
+                isCoherent: false,
+                chinese: "Helen 已經請人修好車子，但不知道該如何處置手邊的舊零件。",
+                annotatedParts: [
+                    { text: "Helen", role: "S" },
+                    { text: "已經請人修好", role: "V" },
+                    { text: "車子", role: "O" },
+                    { text: "，但", role: "N" },
+                    { text: "不知道", role: "V" },
+                    { text: "該如何處置手邊的舊零件", role: "O" },
+                    { text: "。", role: "N" }
+                ],
+                reference: "Helen has had her car repaired but doesn't know how to deal with the old parts at hand.",
+                acceptableAnswers: [
+                    "Helen has had her car repaired but doesn't know how to deal with the old parts at hand.",
+                    "Helen has had her car repaired but doesn't know what to do with the old parts at hand.",
+                    "Helen has had her car repaired, but she doesn't know how to deal with the old parts at hand.",
+                    "Helen has had her car repaired, but she doesn't know what to do with the old parts at hand."
+                ],
+                chunks: [
+                    { zh: "已經請人修好車子", en: "has had her car repaired", tag: "現在完成＋使役被動" },
+                    { zh: "如何處置", en: "how to deal with / what to do with", tag: "疑問詞不定詞" },
+                    { zh: "手邊的舊零件", en: "the old parts at hand", tag: "名詞片語" }
+                ],
+                grammarFocus: [
+                    "「已經請人修好」結合<strong>現在完成式 (has had)</strong> 與<strong>使役動詞被動 (have + O + Vpp)</strong>，車子是被修，故用 repaired。",
+                    "「如何處置」可用 <strong>how to deal with</strong> 或 <strong>what to do with</strong>，兩者疑問詞不同，切勿混用。"
+                ],
+                blindSpots: [
+                    "❌ 不可寫成 has repaired her car（這樣變成 Helen 自己動手修車，漏掉「請人」的意思）。",
+                    "❌ 不可寫成 how to do with 或 what to deal with（how 配 deal；what 配 do）。",
+                    "⚠️ 「舊零件」為可數複數，<strong>parts</strong> 務必加 s；「手邊的」片語為 <strong>at hand</strong>。"
+                ]
+            },
+            {
+                id: 2,
+                lesson: "L07",
+                isCoherent: false,
+                chinese: "Sam 沒有將他的汽車送修，所以只好放棄和 Linda 去公路旅行的計畫。",
+                annotatedParts: [
+                    { text: "Sam", role: "S" },
+                    { text: "沒有將", role: "V" },
+                    { text: "他的汽車", role: "O" },
+                    { text: "送修", role: "V" },
+                    { text: "，所以", role: "N" },
+                    { text: "只好放棄", role: "V" },
+                    { text: "和 Linda 去公路旅行的計畫", role: "O" },
+                    { text: "。", role: "N" }
+                ],
+                reference: "Sam didn't have his car fixed, so he had to give up his plan to go on a road trip with Linda.",
+                acceptableAnswers: [
+                    "Sam didn't have his car fixed, so he had to give up his plan to go on a road trip with Linda.",
+                    "Sam didn't have his car repaired, so he had to give up his plan to go on a road trip with Linda.",
+                    "Sam did not have his car fixed, so he had to give up his plan to go on a road trip with Linda."
+                ],
+                chunks: [
+                    { zh: "將他的汽車送修", en: "have his car fixed", tag: "使役動詞＋Vpp" },
+                    { zh: "只好放棄", en: "had to give up", tag: "動詞片語" },
+                    { zh: "去公路旅行的計畫", en: "his plan to go on a road trip", tag: "名詞＋to VR" }
+                ],
+                grammarFocus: [
+                    "「將汽車送修」同樣是請別人修理，用 <strong>didn't have his car fixed (或 repaired)</strong>。",
+                    "「去公路旅行」固定搭配為 <strong>go on a road trip</strong>，接在 plan 後方用不定詞 <strong>to go on...</strong> 作後位修飾。"
+                ],
+                blindSpots: [
+                    "❌ 連接詞 <strong>so</strong> 連接兩個完整子句，前方記得加逗號，且後半句必須補上主詞 <strong>he</strong>（so he had to...）。",
+                    "⚠️ 整句敘述過去發生的事，助動詞需用過去式 <strong>didn't</strong> 與 <strong>had to</strong>。"
+                ]
+            },
+            {
+                id: 3,
+                lesson: "L07",
+                isCoherent: false,
+                chinese: "面對未來的挑戰，許多年輕人時常感到迷惘且不知道該如何追求自己的夢想。",
+                annotatedParts: [
+                    { text: "面對未來的挑戰", role: "ADV" },
+                    { text: "，", role: "N" },
+                    { text: "許多年輕人", role: "S" },
+                    { text: "時常", role: "ADV" },
+                    { text: "感到迷惘", role: "V" },
+                    { text: "且", role: "N" },
+                    { text: "不知道", role: "V" },
+                    { text: "該如何追求自己的夢想", role: "O" },
+                    { text: "。", role: "N" }
+                ],
+                reference: "Facing future challenges, many young people often feel lost and do not know how to pursue their dreams.",
+                acceptableAnswers: [
+                    "Facing future challenges, many young people often feel lost and do not know how to pursue their dreams.",
+                    "Facing future challenges, many young people often feel lost and don't know how to pursue their dreams.",
+                    "Facing the challenges of the future, many young people often feel lost and don't know how to pursue their dreams."
+                ],
+                chunks: [
+                    { zh: "面對未來的挑戰", en: "Facing future challenges", tag: "主動分詞構句" },
+                    { zh: "感到迷惘", en: "feel lost", tag: "連綴動詞＋形容詞" },
+                    { zh: "如何追求夢想", en: "how to pursue their dreams", tag: "疑問詞＋to VR" }
+                ],
+                grammarFocus: [
+                    "句首「面對未來的挑戰」主詞與主句（許多年輕人）一致且為主動動作，可簡化為分詞構句 <strong>Facing future challenges, ...</strong>。",
+                    "「感到迷惘」用連綴動詞 <strong>feel + 形容詞 lost</strong>。"
+                ],
+                blindSpots: [
+                    "❌ 「面對」不可直接寫原形 Face future challenges 放句首（會變成祈使句），必須改為現在分詞 <strong>Facing</strong>。",
+                    "⚠️ 檢查 <strong>pursue</strong>（追求）拼字，不可拼成 persue；<strong>challenges</strong> 與 <strong>dreams</strong> 皆建議用複數。"
+                ]
+            },
+            {
+                id: 4,
+                lesson: "L08",
+                isCoherent: false,
+                chinese: "愈多人意識到全球暖化的影響，它就愈有可能被減緩。",
+                annotatedParts: [
+                    { text: "愈多人", role: "S" },
+                    { text: "意識到", role: "V" },
+                    { text: "全球暖化的影響", role: "O" },
+                    { text: "，", role: "N" },
+                    { text: "它", role: "S" },
+                    { text: "就", role: "N" },
+                    { text: "愈有可能被減緩", role: "V" },
+                    { text: "。", role: "N" }
+                ],
+                reference: "The more people are aware of the effects of global warming, the more likely it is to be slowed down.",
+                acceptableAnswers: [
+                    "The more people are aware of the effects of global warming, the more likely it is to be slowed down.",
+                    "The more people are aware of the impact of global warming, the more likely it is to be slowed down.",
+                    "The more people realize the effects of global warming, the more likely it is to be slowed down."
+                ],
+                chunks: [
+                    { zh: "意識到…的影響", en: "be aware of the effects of", tag: "形容詞片語搭配" },
+                    { zh: "全球暖化", en: "global warming", tag: "核心名詞片語" },
+                    { zh: "愈有可能被減緩", en: "the more likely it is to be slowed down", tag: "雙重比較級＋被動" }
+                ],
+                grammarFocus: [
+                    "<strong>The + 比較級..., the + 比較級...</strong>（愈…就愈…）句型：後半句把形容詞片語 more likely 提前，後面維持正常主詞動詞語序 <strong>it is to...</strong>。",
+                    "「它（全球暖化）被減緩」為被動概念，不定詞後需用被動式 <strong>to be slowed down</strong>。"
+                ],
+                blindSpots: [
+                    "❌ 後半句極易寫錯詞序！不可寫成 the more likely is it（不可倒裝，必須是 <strong>the more likely it is</strong>）。",
+                    "❌ 不可漏掉被動語態（寫成 to slow down 會變成全球暖化自己減緩別人的東西）。"
+                ]
+            },
+            {
+                id: 5,
+                lesson: "L08",
+                isCoherent: false,
+                chinese: "你要試著避免和壞朋友玩在一起，如此你才不會惹上麻煩。",
+                annotatedParts: [
+                    { text: "你", role: "S" },
+                    { text: "要試著避免", role: "V" },
+                    { text: "和壞朋友玩在一起", role: "O" },
+                    { text: "，如此", role: "N" },
+                    { text: "你", role: "S" },
+                    { text: "才不會惹上", role: "V" },
+                    { text: "麻煩", role: "O" },
+                    { text: "。", role: "N" }
+                ],
+                reference: "You should try to avoid hanging out with bad friends so that you won't get into trouble.",
+                acceptableAnswers: [
+                    "You should try to avoid hanging out with bad friends so that you won't get into trouble.",
+                    "You should try to avoid hanging out with bad friends so that you don't get into trouble.",
+                    "You should try to avoid hanging out with bad friends so that you will not get into trouble."
+                ],
+                chunks: [
+                    { zh: "試著避免 + V-ing", en: "try to avoid hanging out with", tag: "動名詞受詞" },
+                    { zh: "如此…才不會", en: "so that you won't / don't", tag: "目的副詞子句" },
+                    { zh: "惹上麻煩", en: "get into trouble", tag: "不可數名詞搭配" }
+                ],
+                grammarFocus: [
+                    "動詞 <strong>avoid</strong> 後面只能接<strong>動名詞 (V-ing)</strong>，故「和…玩在一起」要寫成 <strong>hanging out with</strong>。",
+                    "「如此…才(不)會」用目的連接詞 <strong>so that + S + won't / don't + VR</strong>。"
+                ],
+                blindSpots: [
+                    "❌ 不可寫成 avoid to hang out with（avoid 後面絕對不能接不定詞 to VR）。",
+                    "❌ 「麻煩」<strong>trouble</strong> 為不可數名詞，不可寫成 get into a trouble 或 troubles。"
+                ]
+            },
+            {
+                id: 6,
+                lesson: "L08",
+                isCoherent: false,
+                chinese: "因此，專家們建議顧客們在購買前做研究，以便高昂的電費支出能被有效地減少。",
+                annotatedParts: [
+                    { text: "因此，", role: "ADV" },
+                    { text: "專家們", role: "S" },
+                    { text: "建議", role: "V" },
+                    { text: "顧客們在購買前做研究", role: "O" },
+                    { text: "，以便", role: "N" },
+                    { text: "高昂的電費支出", role: "S" },
+                    { text: "能被有效地減少", role: "V" },
+                    { text: "。", role: "N" }
+                ],
+                reference: "Therefore, experts suggest customers do research before purchasing so that high electricity costs can be effectively reduced.",
+                acceptableAnswers: [
+                    "Therefore, experts suggest customers do research before purchasing so that high electricity costs can be effectively reduced.",
+                    "Therefore, experts suggest that customers do research before purchasing so that high electricity costs can be effectively reduced.",
+                    "Experts suggest customers do research before purchasing so that high electricity costs can be effectively reduced.",
+                    "Therefore, experts suggest customers do research before buying so that high electricity costs can be effectively reduced."
+                ],
+                chunks: [
+                    { zh: "建議某人做某事", en: "suggest (that) customers do research", tag: "意志動詞＋原形" },
+                    { zh: "在購買前", en: "before purchasing / before buying", tag: "介系詞＋V-ing" },
+                    { zh: "高昂電費能被有效減少", en: "high electricity costs can be effectively reduced", tag: "情態助動詞被動" }
+                ],
+                grammarFocus: [
+                    "<strong>suggest + (that) + S + (should) + VR</strong>：表示建議，that 子句中的動詞用原形 <strong>do</strong>；<strong>research</strong> 為不可數名詞不加 a 或 s。",
+                    "「能被有效地減少」用情態助動詞被動 <strong>can be + 副詞 effectively + 過去分詞 reduced</strong>。"
+                ],
+                blindSpots: [
+                    "❌ 高一最大地雷：絕對不可寫成 suggest customers to do research（suggest 不可用 sb to VR 句型）。",
+                    "⚠️ 注意 <strong>electricity</strong>（電力）拼字，以及 <strong>before</strong> 後無主詞時動詞需加 ing（purchasing）。"
+                ]
+            },
+            {
+                id: 7,
+                lesson: "L09",
+                isCoherent: false,
+                chinese: "有些人會公開地表達自己的意見，而另一些人則偏好將想法藏在心裡。",
+                annotatedParts: [
+                    { text: "有些人", role: "S" },
+                    { text: "會公開地", role: "ADV" },
+                    { text: "表達", role: "V" },
+                    { text: "自己的意見", role: "O" },
+                    { text: "，而", role: "N" },
+                    { text: "另一些人", role: "S" },
+                    { text: "則偏好", role: "V" },
+                    { text: "將想法藏在心裡", role: "O" },
+                    { text: "。", role: "N" }
+                ],
+                reference: "Some people express their opinions openly, whereas others prefer to keep their thoughts to themselves.",
+                acceptableAnswers: [
+                    "Some people express their opinions openly, whereas others prefer to keep their thoughts to themselves.",
+                    "Some people express their opinions openly, while others prefer to keep their thoughts to themselves.",
+                    "Some people express their opinions openly, whereas others prefer keeping their thoughts to themselves."
+                ],
+                chunks: [
+                    { zh: "公開地表達意見", en: "express their opinions openly", tag: "動詞＋副詞修飾" },
+                    { zh: "而另一些人", en: ", whereas others", tag: "對比連接詞" },
+                    { zh: "將想法藏在心裡", en: "keep their thoughts to themselves", tag: "反身代名詞片語" }
+                ],
+                grammarFocus: [
+                    "「有些人…，而另一些人…」對比句型用 <strong>Some people..., whereas (或 while) others...</strong>。",
+                    "「把想法藏在心裡／不說出來」固定片語為 <strong>keep one's thoughts to oneself</strong>，主詞為複數 others，故所有格用 <strong>their</strong>、反身代名詞用 <strong>themselves</strong>。"
+                ],
+                blindSpots: [
+                    "❌ 「另一些人（非全部剩餘）」要用 <strong>others</strong>，不可加 the 寫成 the others。",
+                    "⚠️ 反身代名詞 <strong>themselves</strong> 不可拼成 themselfs。"
+                ]
+            },
+            {
+                id: 8,
+                lesson: "L09",
+                isCoherent: false,
+                chinese: "雖然新聞報導已經引起大眾對塗鴉的注意，許多人仍然不在意這個議題。",
+                annotatedParts: [
+                    { text: "雖然", role: "N" },
+                    { text: "新聞報導", role: "S" },
+                    { text: "已經引起", role: "V" },
+                    { text: "大眾對塗鴉的注意", role: "O" },
+                    { text: "，", role: "N" },
+                    { text: "許多人", role: "S" },
+                    { text: "仍然", role: "ADV" },
+                    { text: "不在意", role: "V" },
+                    { text: "這個議題", role: "O" },
+                    { text: "。", role: "N" }
+                ],
+                reference: "Although the news reports have called the public's attention to graffiti, many people still don't really care about this issue.",
+                acceptableAnswers: [
+                    "Although the news reports have called the public's attention to graffiti, many people still don't really care about this issue.",
+                    "Although news reports have called the public's attention to graffiti, many people still don't care about this issue.",
+                    "Though the news reports have called the public's attention to graffiti, many people still don't really care about this issue.",
+                    "Although the news reports have drawn the public's attention to graffiti, many people still don't really care about this issue."
+                ],
+                chunks: [
+                    { zh: "引起大眾對…的注意", en: "call the public's attention to", tag: "核心片語搭配" },
+                    { zh: "塗鴉", en: "graffiti", tag: "L09 核心單字" },
+                    { zh: "不在意這個議題", en: "don't really care about this issue", tag: "動詞片語" }
+                ],
+                grammarFocus: [
+                    "「引起某人對某事的注意」用 <strong>call (或 draw) + sb's attention + to + N</strong>（注意這裡的 to 是介系詞）。",
+                    "句首已有 <strong>Although / Though</strong>（雖然），後半句絕對<strong>不可再寫 but</strong>。"
+                ],
+                blindSpots: [
+                    "❌ 英文「雖然…但是…」不可同時出現 Although 和 but。",
+                    "⚠️ 務必檢查 <strong>graffiti</strong> 拼字（兩個 f、一個 t、字尾 i），且前面不加 a 或 s。"
+                ]
+            },
+            {
+                id: 9,
+                lesson: "L09",
+                isCoherent: true,
+                chinese: "誠實在人際關係中扮演重要角色，然而許多人仍為了避免衝突而選擇說謊。",
+                annotatedParts: [
+                    { text: "誠實", role: "S" },
+                    { text: "在人際關係中", role: "ADV" },
+                    { text: "扮演", role: "V" },
+                    { text: "重要角色", role: "O" },
+                    { text: "，然而", role: "N" },
+                    { text: "許多人", role: "S" },
+                    { text: "仍", role: "ADV" },
+                    { text: "為了避免衝突", role: "ADV" },
+                    { text: "而選擇", role: "V" },
+                    { text: "說謊", role: "O" },
+                    { text: "。", role: "N" }
+                ],
+                reference: "Honesty plays an important role in relationships, whereas many people still choose to lie to avoid conflict.",
+                acceptableAnswers: [
+                    "Honesty plays an important role in relationships, whereas many people still choose to lie to avoid conflict.",
+                    "Honesty plays an important role in relationships, yet many people still choose to lie to avoid conflict.",
+                    "Honesty plays an important role in relationships; however, many people still choose to lie to avoid conflict."
+                ],
+                chunks: [
+                    { zh: "在…中扮演重要角色", en: "play an important role in", tag: "高頻作文翻譯片語" },
+                    { zh: "選擇說謊", en: "choose to lie", tag: "choose + to VR" },
+                    { zh: "為了避免衝突", en: "to avoid conflict", tag: "表目的不定詞" }
+                ],
+                grammarFocus: [
+                    "「扮演重要角色」固定搭配 <strong>play an important role (或 part) in + N</strong>，主詞 Honesty 為抽象不可數名詞，動詞需加 s（plays）。",
+                    "「選擇做某事」用 <strong>choose to VR</strong>；後方「為了避免衝突」用不定詞 <strong>to avoid conflict</strong> 表目的。"
+                ],
+                blindSpots: [
+                    "❌ 「誠實」當主詞要用名詞 <strong>Honesty</strong>（不可用形容詞 Honest）。",
+                    "⚠️ <strong>choose</strong> 過去式為 chose，現在式搭配複數主詞 many people 需拼成 <strong>choose</strong>（兩個 o）。"
+                ]
+            },
+            {
+                id: 10,
+                lesson: "L09",
+                isCoherent: true,
+                chinese: "缺乏誠信會破壞彼此的信任，導致更多誤解並使人際關係更難以維繫。",
+                annotatedParts: [
+                    { text: "缺乏誠信", role: "S" },
+                    { text: "會破壞", role: "V" },
+                    { text: "彼此的信任", role: "O" },
+                    { text: "，", role: "N" },
+                    { text: "導致更多誤解並使人際關係更難以維繫", role: "ADV" },
+                    { text: "。", role: "N" }
+                ],
+                reference: "A lack of honesty destroys trust between people, causing more misunderstandings and making relationships harder to maintain.",
+                acceptableAnswers: [
+                    "A lack of honesty destroys trust between people, causing more misunderstandings and making relationships harder to maintain.",
+                    "A lack of honesty destroys trust between people, causing more misunderstandings and making relationships more difficult to maintain.",
+                    "Lack of honesty destroys trust between people, causing more misunderstandings and making relationships harder to maintain."
+                ],
+                chunks: [
+                    { zh: "缺乏誠信", en: "A lack of honesty", tag: "名詞片語作主詞" },
+                    { zh: "導致更多誤解", en: ", causing more misunderstandings", tag: "結果分詞構句" },
+                    { zh: "使關係更難以維繫", en: "and making relationships harder to maintain", tag: "並列分詞＋make O OC" }
+                ],
+                grammarFocus: [
+                    "句首「缺乏誠信」當主詞，用名詞片語 <strong>A lack of honesty</strong>（單數概念，故動詞 destroys 加 s）。",
+                    "逗號後方接兩個連續造成的結果，使用<strong>並列分詞構句</strong>：<strong>causing... and making + O + 比較級形容詞 harder + to VR</strong>。"
+                ],
+                blindSpots: [
+                    "❌ 「導致…並使…」兩者必須對稱，都用現在分詞 <strong>causing ... and making ...</strong>（不可一個用 V-ing、另一個用原形 make）。",
+                    "⚠️ 檢查 <strong>misunderstandings</strong>（誤解，可數複數加 s）與 <strong>maintain</strong>（維繫）拼字。"
+                ]
+            }
+        ];
+
+        // ==========================================
+        // 2. 全域狀態變數與 Google Apps Script (GAS) 連動設定
+        // ==========================================
+        const apiKey = ""; // Canvas 執行環境自動注入
+
+        // 👇 【老師專屬設定】：部署好 Google Apps Script 後，請將您的 Web App URL 貼在下方雙引號內
+        const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbxmf6ggErKxCbFUN3x3YaYpR2NomZfUW3WDxxfA2PgSb9AR93HaPVFg--kSqKIjBQD79Q/exec";
+
+        let studentProfile = {
+            className: "",
+            seatNumber: "",
+            studentName: ""
+        };
+
+        let currentMainMode = 'learn';     // 'learn' | 'practice'
+        let currentLearnLesson = 'L07';    // 'L07' | 'L08' | 'L09' | 'ALL'
+        let currentPracticeMode = 'RANDOM_5'; // 'RANDOM_5' | 'RANDOM_ALL' | 'L07' | 'L08' | 'L09'
+
+        let quizOrder = [];
+        let currentIndex = 0;
+        let currentHintUsed = false;
+        let studentResults = [];
+        let finalDiagnosisData = null;
+
+        function getActiveGasUrl() {
+            return (DEFAULT_GAS_URL || '').trim();
+        }
+
+        function shuffleArray(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toastBox');
+            document.getElementById('toastMessage').textContent = msg;
+            toast.classList.remove('hidden');
+            setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 2800);
+        }
+
+        // ==========================================
+        // 3. 入口登入驗證 ＆ 頂部主分頁切換
+        // ==========================================
+        function enterApp(initialMode) {
+            const cls = document.getElementById('classInput').value.trim();
+            const seat = document.getElementById('seatInput').value.trim();
+            const name = document.getElementById('studentNameInput').value.trim();
+
+            if (!cls || !seat || !name) {
+                showToast('請完整填寫「班級」、「座號」與「姓名」再進入系統喔！');
+                if (!cls) document.getElementById('classInput').focus();
+                else if (!seat) document.getElementById('seatInput').focus();
+                else document.getElementById('studentNameInput').focus();
+                return;
+            }
+
+            studentProfile = {
+                className: cls,
+                seatNumber: seat,
+                studentName: name
+            };
+
+            const badge = document.getElementById('studentBadge');
+            document.getElementById('badgeText').textContent = `${cls}班 ${seat}號 ${name}`;
+            badge.classList.remove('hidden');
+
+            document.getElementById('loginView').classList.add('hidden');
+            const tabs = document.getElementById('mainModeTabs');
+            tabs.classList.remove('hidden');
+            tabs.classList.add('grid');
+
+            switchMainMode(initialMode || 'learn');
+        }
+
+        function switchMainMode(mode) {
+            currentMainMode = mode;
+            const learnTab = document.getElementById('mainTabLearn');
+            const practiceTab = document.getElementById('mainTabPractice');
+            const learnView = document.getElementById('learnView');
+            const practiceView = document.getElementById('practiceView');
+
+            if (mode === 'learn') {
+                learnTab.className = "py-2.5 px-3 rounded-xl font-black text-base sm:text-lg transition flex items-center justify-center space-x-2 bg-tcssh-navy text-white shadow-sm";
+                practiceTab.className = "py-2.5 px-3 rounded-xl font-black text-base sm:text-lg transition flex items-center justify-center space-x-2 text-stone-600 hover:text-tcssh-navy";
+                learnView.classList.remove('hidden');
+                practiceView.classList.add('hidden');
+                practiceView.classList.remove('flex');
+            } else {
+                practiceTab.className = "py-2.5 px-3 rounded-xl font-black text-base sm:text-lg transition flex items-center justify-center space-x-2 bg-tcssh-navy text-white shadow-sm";
+                learnTab.className = "py-2.5 px-3 rounded-xl font-black text-base sm:text-lg transition flex items-center justify-center space-x-2 text-stone-600 hover:text-tcssh-navy";
+                learnView.classList.add('hidden');
+                practiceView.classList.remove('hidden');
+                practiceView.classList.add('flex');
+
+                // 若尚未初始化過題組，預設啟動 5 題隨機練習
+                if (quizOrder.length === 0) {
+                    selectPracticeMode('RANDOM_5');
+                }
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            lucide.createIcons();
+        }
+
+        // ==========================================
+        // 4. 教學區邏輯 (課次切換 + Lexical Chunks / 文法 / 盲區渲染)
+        // ==========================================
+        function selectLearnLesson(lesson) {
+            currentLearnLesson = lesson;
+            const lessons = ['L07', 'L08', 'L09', 'ALL'];
+            lessons.forEach(l => {
+                const btn = document.getElementById(`learnLessonBtn_${l}`);
+                if (l === lesson) {
+                    btn.className = "py-2.5 px-2 rounded-xl font-black text-sm sm:text-base transition bg-tcssh-pink text-white shadow-xs";
+                } else {
+                    btn.className = "py-2.5 px-2 rounded-xl font-black text-sm sm:text-base transition bg-[#FCF9F2] text-stone-700 hover:bg-stone-100 border border-tcssh-border";
+                }
+            });
+
+            const meta = LESSON_META[lesson];
+            document.getElementById('lessonIntroTitle').textContent = meta.title;
+            document.getElementById('lessonIntroDesc').textContent = meta.desc;
+            document.getElementById('practiceThisLessonText').textContent = lesson === 'ALL' ? '開始隨機練習' : `直接練習 ${lesson}`;
+
+            renderTeachingCards(lesson);
+        }
+
+        function jumpToLessonPractice() {
+            const targetMode = currentLearnLesson === 'ALL' ? 'RANDOM_5' : currentLearnLesson;
+            switchMainMode('practice');
+            selectPracticeMode(targetMode);
+        }
+
+        // 語法成分顏色樣式對照 (S 主詞 / V 動詞 / O 受詞 / ADV 副詞與修飾語)
+        function renderAnnotatedChinese(parts) {
+            const styleMap = {
+                S: 'bg-sky-100/90 text-sky-950 border-b-2 border-sky-500 px-1.5 py-0.5 rounded-md mx-0.5 inline-block',
+                V: 'bg-rose-100/90 text-rose-950 border-b-2 border-rose-500 px-1.5 py-0.5 rounded-md mx-0.5 inline-block',
+                O: 'bg-emerald-100/90 text-emerald-950 border-b-2 border-emerald-500 px-1.5 py-0.5 rounded-md mx-0.5 inline-block',
+                ADV: 'bg-amber-100/90 text-amber-950 border-b-2 border-amber-500 px-1.5 py-0.5 rounded-md mx-0.5 inline-block',
+                N: 'text-stone-800'
+            };
+            const titleMap = {
+                S: '主詞 (Subject)',
+                V: '動詞 (Verb)',
+                O: '受詞 (Object)',
+                ADV: '副詞／修飾語 (Adverbial / Modifier)'
+            };
+
+            return parts.map(p => {
+                if (p.role === 'N') {
+                    return `<span>${p.text}</span>`;
+                }
+                return `<span class="${styleMap[p.role] || ''}" title="${titleMap[p.role] || ''}">${p.text}</span>`;
+            }).join('');
+        }
+
+        // 漸進式分階段揭示控制 (Step 1: 語塊積木 -> Step 2: 文法與盲區 -> Step 3: 標準參考譯文)
+        function revealTeachingStep(questionId, stepNum) {
+            const stepBox = document.getElementById(`teachStep_${questionId}_${stepNum}`);
+            const btn = document.getElementById(`teachBtn_${questionId}_${stepNum}`);
+            if (stepBox) {
+                stepBox.classList.remove('hidden');
+                stepBox.classList.add('fade-in');
+            }
+            if (btn) {
+                btn.classList.add('opacity-55', 'pointer-events-none');
+                const badge = btn.querySelector('.step-status');
+                if (badge) badge.textContent = '✓ 已展開';
+            }
+            lucide.createIcons();
+        }
+
+        function revealAllStepsForCard(questionId) {
+            [1, 2, 3].forEach(s => revealTeachingStep(questionId, s));
+        }
+
+        function renderTeachingCards(lesson) {
+            const container = document.getElementById('teachingCardsContainer');
+            container.innerHTML = '';
+
+            const filtered = lesson === 'ALL'
+                ? QUESTION_BANK
+                : QUESTION_BANK.filter(q => q.lesson === lesson);
+
+            filtered.forEach(q => {
+                const annotatedHtml = renderAnnotatedChinese(q.annotatedParts || [{ text: q.chinese, role: 'N' }]);
+
+                const chunksHtml = q.chunks.map(c => `
+                    <div class="p-3 rounded-xl bg-white border border-tcssh-blue/35 shadow-2xs flex flex-col justify-between">
+                        <div class="flex items-center justify-between gap-2 mb-1">
+                            <span class="text-xs font-extrabold text-stone-500">${c.zh}</span>
+                            <span class="text-[11px] font-black px-2 py-0.5 rounded-md bg-tcssh-blue/15 text-tcssh-navy">${c.tag}</span>
+                        </div>
+                        <div class="text-base sm:text-lg font-black text-tcssh-navy">${c.en}</div>
+                    </div>
+                `).join('');
+
+                const grammarHtml = q.grammarFocus.map(g => `
+                    <li class="flex items-start space-x-2">
+                        <span class="text-tcssh-green font-black mt-0.5">✔</span>
+                        <span>${g}</span>
+                    </li>
+                `).join('');
+
+                const blindSpotsHtml = q.blindSpots.map(b => `
+                    <li class="flex items-start space-x-2">
+                        <span class="flex-1">${b}</span>
+                    </li>
+                `).join('');
+
+                const coherentTag = q.isCoherent
+                    ? `<span class="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-black bg-tcssh-blue/20 text-tcssh-navy">🔗 9-10 連貫式翻譯</span>`
+                    : '';
+
+                const card = document.createElement('article');
+                card.className = 'bg-white rounded-3xl p-5 sm:p-7 shadow-md border border-tcssh-border space-y-5 relative overflow-hidden';
+                card.innerHTML = `
+                    <!-- 頂部細色條 -->
+                    <div class="absolute top-0 left-0 right-0 h-1.5 flex">
+                        <div class="w-1/3 bg-tcssh-pink"></div>
+                        <div class="w-1/3 bg-tcssh-green"></div>
+                        <div class="w-1/3 bg-tcssh-blue"></div>
+                    </div>
+
+                    <!-- 題號與動作按鈕 -->
+                    <div class="flex items-center justify-between flex-wrap gap-2 pt-1">
+                        <div class="flex items-center flex-wrap gap-2">
+                            <span class="px-3 py-1 rounded-lg bg-tcssh-navy text-white text-sm font-black">${q.lesson} ‧ 第 ${q.id} 題</span>
+                            ${coherentTag}
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button onclick="revealAllStepsForCard(${q.id})" type="button"
+                                class="px-3 py-1.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-600 font-extrabold text-xs transition active:scale-95">
+                                全部展開
+                            </button>
+                            <button onclick="practiceSingleQuestion(${q.id})" type="button"
+                                class="px-3 py-1.5 rounded-xl bg-tcssh-green/15 hover:bg-tcssh-green/25 text-tcssh-navy font-black text-xs sm:text-sm transition flex items-center space-x-1 active:scale-95">
+                                <i data-lucide="edit-3" class="w-3.5 h-3.5 text-tcssh-green"></i>
+                                <span>練這題</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 階段 0：中文原文語法成分色彩拆解 -->
+                    <div class="space-y-2">
+                        <div class="text-xs font-extrabold text-stone-400">Step 1｜先辨識中文句子骨架（主詞 S / 動詞 V / 受詞 O / 副詞修飾 Adv）：</div>
+                        <h3 class="text-xl sm:text-2xl font-black text-stone-900 leading-loose tracking-tight">
+                            ${annotatedHtml}
+                        </h3>
+                    </div>
+
+                    <!-- 分階段一步步拆解導引按鈕列 -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
+                        <button id="teachBtn_${q.id}_1" onclick="revealTeachingStep(${q.id}, 1)" type="button"
+                            class="p-3 rounded-2xl bg-[#FCF9F2] hover:bg-tcssh-blue/10 border-2 border-tcssh-blue/40 text-left transition active:scale-[0.98] flex items-center justify-between">
+                            <div>
+                                <div class="text-[11px] font-black text-tcssh-navy/70">STEP 2 積木</div>
+                                <div class="text-sm font-black text-tcssh-navy">拆解核心語塊</div>
+                            </div>
+                            <span class="step-status text-xs font-black text-tcssh-blue bg-white px-2 py-0.5 rounded-md border border-tcssh-blue/30">點擊展開</span>
+                        </button>
+
+                        <button id="teachBtn_${q.id}_2" onclick="revealTeachingStep(${q.id}, 2)" type="button"
+                            class="p-3 rounded-2xl bg-[#FCF9F2] hover:bg-tcssh-pink/10 border-2 border-tcssh-pink/40 text-left transition active:scale-[0.98] flex items-center justify-between">
+                            <div>
+                                <div class="text-[11px] font-black text-tcssh-pink/80">STEP 3 避雷</div>
+                                <div class="text-sm font-black text-tcssh-navy">文法重點＆盲區</div>
+                            </div>
+                            <span class="step-status text-xs font-black text-tcssh-pink bg-white px-2 py-0.5 rounded-md border border-tcssh-pink/30">點擊展開</span>
+                        </button>
+
+                        <button id="teachBtn_${q.id}_3" onclick="revealTeachingStep(${q.id}, 3)" type="button"
+                            class="p-3 rounded-2xl bg-tcssh-navy/5 hover:bg-tcssh-navy/10 border-2 border-tcssh-navy/30 text-left transition active:scale-[0.98] flex items-center justify-between">
+                            <div>
+                                <div class="text-[11px] font-black text-tcssh-navy/70">STEP 4 驗證</div>
+                                <div class="text-sm font-black text-tcssh-navy">揭曉標準譯文</div>
+                            </div>
+                            <span class="step-status text-xs font-black text-tcssh-navy bg-white px-2 py-0.5 rounded-md border border-tcssh-navy/20">點擊揭曉</span>
+                        </button>
+                    </div>
+
+                    <!-- Step 2 展開區：Lexical Chunks 語塊積木拆解 -->
+                    <div id="teachStep_${q.id}_1" class="hidden bg-[#FCF9F2] p-4 rounded-2xl border border-tcssh-border space-y-2.5">
+                        <div class="text-sm font-black text-tcssh-navy flex items-center">
+                            <i data-lucide="blocks" class="w-4 h-4 mr-1.5 text-tcssh-blue"></i>
+                            STEP 2｜核心語塊積木 (Lexical Chunks)
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                            ${chunksHtml}
+                        </div>
+                    </div>
+
+                    <!-- Step 3 展開區：文法句型重點 & 盲區誤區 -->
+                    <div id="teachStep_${q.id}_2" class="hidden grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                        <div class="p-4 rounded-2xl bg-tcssh-green/5 border border-tcssh-green/25 space-y-2">
+                            <div class="text-sm font-black text-tcssh-navy flex items-center">
+                                <i data-lucide="book-marked" class="w-4 h-4 mr-1.5 text-tcssh-green"></i>
+                                STEP 3A｜文法句型重點
+                            </div>
+                            <ul class="space-y-2 text-sm sm:text-base font-bold text-stone-700 leading-relaxed">
+                                ${grammarHtml}
+                            </ul>
+                        </div>
+
+                        <div class="p-4 rounded-2xl bg-tcssh-pink/5 border border-tcssh-pink/25 space-y-2">
+                            <div class="text-sm font-black text-tcssh-pink flex items-center">
+                                <i data-lucide="alert-octagon" class="w-4 h-4 mr-1.5"></i>
+                                STEP 3B｜高一常犯盲區／誤區
+                            </div>
+                            <ul class="space-y-2 text-sm sm:text-base font-bold text-stone-700 leading-relaxed">
+                                ${blindSpotsHtml}
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Step 4 展開區：標準參考譯文 (預設隱藏，最後才揭曉) -->
+                    <div id="teachStep_${q.id}_3" class="hidden p-4 sm:p-5 rounded-2xl bg-tcssh-navy text-white space-y-1.5 shadow-sm">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-black uppercase tracking-wider text-tcssh-blue">STEP 4｜完整標準參考譯文</span>
+                            <button onclick="practiceSingleQuestion(${q.id})" type="button"
+                                class="text-xs font-black bg-white/15 hover:bg-white/25 px-2.5 py-1 rounded-lg transition">
+                                立即實戰默寫 →
+                            </button>
+                        </div>
+                        <p class="text-lg sm:text-xl font-extrabold leading-relaxed select-all">${q.reference}</p>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+
+            lucide.createIcons();
+        }
+
+        // ==========================================
+        // 5. 練習區題組切換與作答控制
+        // ==========================================
+        function selectPracticeMode(mode) {
+            currentPracticeMode = mode;
+            const modes = ['RANDOM_5', 'RANDOM_ALL', 'L07', 'L08', 'L09'];
+            modes.forEach(m => {
+                const btn = document.getElementById(`pracTab_${m}`);
+                if (!btn) return;
+                if (m === mode) {
+                    btn.className = "py-2.5 px-2.5 rounded-xl font-black text-sm transition bg-tcssh-navy text-white shadow-xs flex items-center justify-center space-x-1";
+                } else {
+                    btn.className = "py-2.5 px-2.5 rounded-xl font-black text-sm transition bg-[#FCF9F2] text-stone-700 hover:bg-stone-100 border border-tcssh-border flex items-center justify-center space-x-1";
+                }
+            });
+
+            const badge = document.getElementById('practiceModeBadge');
+            if (mode === 'RANDOM_5') {
+                quizOrder = shuffleArray(QUESTION_BANK).slice(0, 5);
+                badge.textContent = "目前：全範圍隨機 5 題特訓";
+            } else if (mode === 'RANDOM_ALL') {
+                quizOrder = shuffleArray(QUESTION_BANK);
+                badge.textContent = "目前：全範圍 10 題隨機大挑戰";
+            } else {
+                // 分課練習保持該課題序（尤其 L09 第9-10題為連貫式翻譯）
+                quizOrder = QUESTION_BANK.filter(q => q.lesson === mode);
+                badge.textContent = `目前：${mode} 課次專練 (${quizOrder.length}題)`;
+            }
+
+            currentIndex = 0;
+            studentResults = [];
+            finalDiagnosisData = null;
+
+            document.getElementById('reportScreen').classList.add('hidden');
+            document.getElementById('quizActiveArea').classList.remove('hidden');
+
+            updateScoreTracker();
+            loadQuestion();
+        }
+
+        function practiceSingleQuestion(questionId) {
+            const targetQ = QUESTION_BANK.find(q => q.id === questionId);
+            if (!targetQ) return;
+            switchMainMode('practice');
+            // 載入該課次並直接跳到該題
+            selectPracticeMode(targetQ.lesson);
+            const idx = quizOrder.findIndex(q => q.id === questionId);
+            if (idx >= 0) {
+                currentIndex = idx;
+                loadQuestion();
+            }
+            showToast(`已切換至 ${targetQ.lesson} 第 ${questionId} 題實戰作答！`);
+        }
+
+        function restartCurrentPractice() {
+            selectPracticeMode(currentPracticeMode);
+        }
+
+        function loadQuestion() {
+            const q = quizOrder[currentIndex];
+            currentHintUsed = false;
+
+            // 更新題號、課次徽章與進度條
+            document.getElementById('currentQBadge').textContent = `第 ${currentIndex + 1} / ${quizOrder.length} 題`;
+            document.getElementById('lessonTagBadge').textContent = `${q.lesson} ‧ 題庫 #${q.id}`;
+            const progressPercent = ((currentIndex + 1) / quizOrder.length) * 100;
+            document.getElementById('progressBar').style.width = `${progressPercent}%`;
+
+            // 連貫式翻譯提示條
+            const coherentBanner = document.getElementById('coherentBanner');
+            if (q.isCoherent) {
+                coherentBanner.classList.remove('hidden');
+            } else {
+                coherentBanner.classList.add('hidden');
+            }
+
+            // 設定中文題目
+            document.getElementById('questionChinese').textContent = q.chinese;
+
+            // 重置求救提示區 (使用該句的 Lexical Chunks)
+            document.getElementById('hintBox').classList.add('hidden');
+            document.getElementById('hintUsedTag').classList.add('hidden');
+            document.getElementById('sosBtnText').textContent = '求救提示 (Lexical Chunks 語塊)';
+
+            const hintPills = document.getElementById('hintPills');
+            hintPills.innerHTML = '';
+            q.chunks.forEach(c => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'px-3 py-1.5 rounded-xl bg-white hover:bg-tcssh-pink/10 text-stone-800 border border-tcssh-pink/30 text-sm font-bold shadow-2xs transition active:scale-95 flex items-center space-x-1.5';
+                btn.innerHTML = `<span class="text-stone-400 text-xs">${c.zh}</span><span class="text-tcssh-navy font-extrabold">${c.en}</span>`;
+                btn.onclick = () => insertHintWord(c.en);
+                hintPills.appendChild(btn);
+            });
+
+            // 重置輸入框與批改區
+            const answerInput = document.getElementById('answerInput');
+            answerInput.value = '';
+            answerInput.disabled = false;
+            document.getElementById('submitBtnContainer').classList.remove('hidden');
+            document.getElementById('gradingLoading').classList.add('hidden');
+            document.getElementById('feedbackCard').classList.add('hidden');
+
+            lucide.createIcons();
+        }
+
+        function toggleHint() {
+            const hintBox = document.getElementById('hintBox');
+            const isHidden = hintBox.classList.contains('hidden');
+            if (isHidden) {
+                hintBox.classList.remove('hidden');
+                currentHintUsed = true;
+                document.getElementById('hintUsedTag').classList.remove('hidden');
+                document.getElementById('sosBtnText').textContent = '收合語塊提示';
+            } else {
+                hintBox.classList.add('hidden');
+                document.getElementById('sosBtnText').textContent = '展開語塊提示';
+            }
+        }
+
+        function insertHintWord(enPhrase) {
+            const input = document.getElementById('answerInput');
+            if (input.disabled) return;
+            // 若語塊有斜線選項，取第一個主要片語並清除 + V-ing 等標籤
+            const primaryPhrase = enPhrase.split('/')[0].replace(/\s*\+\s*V-ing/g, '').trim();
+            const start = input.selectionStart || input.value.length;
+            const end = input.selectionEnd || input.value.length;
+            const before = input.value.substring(0, start);
+            const after = input.value.substring(end);
+            const needSpace = before.length > 0 && !before.endsWith(' ') ? ' ' : '';
+            input.value = before + needSpace + primaryPhrase + ' ' + after;
+            input.focus();
+        }
+
+        function clearAnswer() {
+            const input = document.getElementById('answerInput');
+            if (input.disabled) return;
+            input.value = '';
+            input.focus();
+        }
+
+        function updateScoreTracker() {
+            const validScores = studentResults.filter(r => r && typeof r.score === 'number');
+            const tracker = document.getElementById('scoreTracker');
+            if (validScores.length === 0) {
+                tracker.textContent = '目前平均：--';
+            } else {
+                const sum = validScores.reduce((acc, r) => acc + r.score, 0);
+                const avg = Math.round(sum / validScores.length);
+                tracker.textContent = `目前平均：${avg} 分`;
+            }
+        }
+
+        // ==========================================
+        // 6. Gemini API 呼叫與單題批改
+        // ==========================================
+        async function callGeminiWithRetry(payload, maxRetries = 4) {
+            const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+            const delays = [1000, 2000, 4000, 8000];
+
+            for (let attempt = 0; attempt <= maxRetries; attempt++) {
+                try {
+                    const response = await fetch(endpoint, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                    return await response.json();
+                } catch (err) {
+                    if (attempt === maxRetries) throw err;
+                    await new Promise(res => setTimeout(res, delays[attempt] || 4000));
+                }
+            }
+        }
+
+        let isSubmitting = false;
+
+        async function submitCurrentAnswer() {
+            if (isSubmitting) return;
+            const answerInput = document.getElementById('answerInput');
+            const studentAnswer = answerInput.value.trim();
+
+            if (!studentAnswer) {
+                showToast('請先輸入您的英文翻譯句子喔！');
+                answerInput.focus();
+                return;
+            }
+
+            const q = quizOrder[currentIndex];
+            isSubmitting = true;
+            answerInput.disabled = true;
+            document.getElementById('submitBtnContainer').classList.add('hidden');
+            document.getElementById('gradingLoading').classList.remove('hidden');
+
+            // 標準答案零消耗本地比對
+            const normalize = (str) => str.toLowerCase().replace(/[.!?]+$/g, '').replace(/\s+/g, ' ').trim();
+            const isExactMatch = q.acceptableAnswers.some(ans => normalize(ans) === normalize(studentAnswer));
+
+            if (isExactMatch) {
+                setTimeout(() => {
+                    const perfectGrade = {
+                        score: 100,
+                        statusTitle: "完全正確！滿分通過",
+                        feedbackBullets: [
+                            "✅ 句型結構與期末考標準答案完全吻合，Lexical Chunks 語塊搭配極為精準！",
+                            "✅ 本題的文法考點與高一常見盲區您全部成功避開。",
+                            "💡 建議默念一次這句的語塊節奏，加深手寫考卷的肌肉記憶。"
+                        ],
+                        corrections: [],
+                        dimensionScores: {
+                            spelling: 100,
+                            collocation: 100,
+                            nounsAndArticles: 100,
+                            tenseAndVoice: 100,
+                            syntaxAndOrder: 100
+                        }
+                    };
+                    isSubmitting = false;
+                    renderFeedback(q, studentAnswer, perfectGrade);
+                }, 320);
+                return;
+            }
+
+            const systemPrompt = `你是一位親切、專業且嚴謹的臺灣高中英文老師（臺中二中）。
+請根據以下「期末考翻譯題目」、「標準答案」、「核心 Lexical Chunks」以及「本題文法與盲區重點」，批改高一學生的英文翻譯作答。
+請務必以「條列式 (Bullet points)」給予清楚好讀的繁體中文回饋（2~4 點），第一點先肯定寫對的語塊，接著直接點出學生的「實際錯字」、「漏字」或「踩到的高一文法盲區」。
+
+同時，請從以下五個翻譯向度為這句作答分別打分（0~100分）：
+1. spelling（拼字精準度：如 graffiti, pursue, electricity, misunderstandings, maintain 等拼寫與大小寫）
+2. collocation（語塊與介系詞搭配：如 deal with / do with, avoid + V-ing, suggest + 原形動詞, call attention to, a lack of）
+3. nounsAndArticles（單複數與冠詞：如 parts, challenges, effects, relationships 加 s；trouble, research, honesty 不可數不加 a/s）
+4. tenseAndVoice（時態與被動語態：如 has had... repaired, didn't have... fixed, to be slowed down, can be reduced）
+5. syntaxAndOrder（句構與詞序：如 Facing... 分詞構句, The more..., the more likely it is to..., whereas 對比子句語序）`;
+
+            const userQuery = `
+【課次與題目】：(${q.lesson}) ${q.chinese}
+【標準參考答案】：${q.reference}
+【本題文法重點】：
+${q.grammarFocus.join('\n')}
+【本題高一常犯盲區】：
+${q.blindSpots.join('\n')}
+
+【學生的英文作答】：
+${studentAnswer}
+`;
+
+            const payload = {
+                contents: [{ parts: [{ text: userQuery }] }],
+                systemInstruction: { parts: [{ text: systemPrompt }] },
+                generationConfig: {
+                    responseMimeType: "application/json",
+                    responseSchema: {
+                        type: "OBJECT",
+                        properties: {
+                            score: { type: "INTEGER" },
+                            statusTitle: { type: "STRING" },
+                            feedbackBullets: {
+                                type: "ARRAY",
+                                items: { type: "STRING" }
+                            },
+                            corrections: {
+                                type: "ARRAY",
+                                items: { type: "STRING" }
+                            },
+                            dimensionScores: {
+                                type: "OBJECT",
+                                properties: {
+                                    spelling: { type: "INTEGER" },
+                                    collocation: { type: "INTEGER" },
+                                    nounsAndArticles: { type: "INTEGER" },
+                                    tenseAndVoice: { type: "INTEGER" },
+                                    syntaxAndOrder: { type: "INTEGER" }
+                                },
+                                propertyOrdering: ["spelling", "collocation", "nounsAndArticles", "tenseAndVoice", "syntaxAndOrder"]
+                            }
+                        },
+                        propertyOrdering: ["score", "statusTitle", "feedbackBullets", "corrections", "dimensionScores"]
+                    }
+                }
+            };
+
+            try {
+                const resJson = await callGeminiWithRetry(payload);
+                const rawText = resJson?.candidates?.[0]?.content?.parts?.[0]?.text;
+                const gradeData = JSON.parse(rawText);
+                isSubmitting = false;
+                renderFeedback(q, studentAnswer, gradeData);
+            } catch (error) {
+                isSubmitting = false;
+                const fallbackData = localFallbackGrader(q, studentAnswer);
+                renderFeedback(q, studentAnswer, fallbackData);
+            }
+        }
+
+        function localFallbackGrader(q, studentAnswer) {
+            const normStudent = studentAnswer.toLowerCase().replace(/[^a-z0-9\s]/g, '').trim();
+            const normRef = q.reference.toLowerCase().replace(/[^a-z0-9\s]/g, '').trim();
+            const isExact = normStudent === normRef;
+            const base = isExact ? 100 : 78;
+            return {
+                score: base,
+                statusTitle: isExact ? "完全正確！" : "已完成作答，請對照重點條列檢查",
+                feedbackBullets: isExact
+                    ? ["✅ 您的翻譯與期末考標準答案完全一致！", "✅ 拼字、單複數與句構皆十分精準。"]
+                    : [
+                        "⚠️ 請優先核對下方【標準參考答案】的單字拼法與語塊搭配。",
+                        "⚠️ 請對照本題【期末考必考盲區提醒】，檢查時態、被動語態與單複數。"
+                    ],
+                corrections: [],
+                dimensionScores: {
+                    spelling: base,
+                    collocation: base,
+                    nounsAndArticles: base,
+                    tenseAndVoice: base,
+                    syntaxAndOrder: base
+                }
+            };
+        }
+
+        function renderFeedback(q, studentAnswer, gradeData) {
+            document.getElementById('gradingLoading').classList.add('hidden');
+            const feedbackCard = document.getElementById('feedbackCard');
+            feedbackCard.classList.remove('hidden');
+
+            const bullets = Array.isArray(gradeData.feedbackBullets) && gradeData.feedbackBullets.length > 0
+                ? gradeData.feedbackBullets
+                : ["請參考下方標準答案與盲區提醒。"];
+
+            const dims = gradeData.dimensionScores || {
+                spelling: gradeData.score,
+                collocation: gradeData.score,
+                nounsAndArticles: gradeData.score,
+                tenseAndVoice: gradeData.score,
+                syntaxAndOrder: gradeData.score
+            };
+
+            studentResults[currentIndex] = {
+                questionId: q.id,
+                lesson: q.lesson,
+                chinese: q.chinese,
+                reference: q.reference,
+                studentAnswer: studentAnswer,
+                hintUsed: currentHintUsed,
+                score: gradeData.score,
+                feedbackBullets: bullets,
+                corrections: gradeData.corrections || [],
+                dimensionScores: dims
+            };
+            updateScoreTracker();
+
+            const banner = document.getElementById('feedbackBanner');
+            const circle = document.getElementById('scoreCircle');
+            document.getElementById('feedbackScore').textContent = gradeData.score;
+            document.getElementById('feedbackStatusTitle').textContent = gradeData.statusTitle;
+
+            if (gradeData.score >= 90) {
+                banner.className = "p-4 rounded-2xl flex items-center justify-between border bg-tcssh-green/10 border-tcssh-green/30 text-stone-800";
+                circle.className = "w-14 h-14 rounded-2xl flex flex-col items-center justify-center font-black text-white shadow-sm shrink-0 bg-tcssh-green";
+                document.getElementById('feedbackEncourage').textContent = currentHintUsed ? "善用語塊提示並精準掌握了句型！" : "實力堅強，不靠提示也精準命中！";
+            } else if (gradeData.score >= 70) {
+                banner.className = "p-4 rounded-2xl flex items-center justify-between border bg-tcssh-blue/15 border-tcssh-blue/40 text-stone-800";
+                circle.className = "w-14 h-14 rounded-2xl flex flex-col items-center justify-center font-black text-white shadow-sm shrink-0 bg-tcssh-navy";
+                document.getElementById('feedbackEncourage').textContent = "句構不錯，修正下方條列的盲區細節就能拿滿分！";
+            } else {
+                banner.className = "p-4 rounded-2xl flex items-center justify-between border bg-tcssh-pink/10 border-tcssh-pink/30 text-stone-800";
+                circle.className = "w-14 h-14 rounded-2xl flex flex-col items-center justify-center font-black text-white shadow-sm shrink-0 bg-tcssh-pink";
+                document.getElementById('feedbackEncourage').textContent = "把這題條列的盲區記起來，期末考就不會再扣分！";
+            }
+
+            const bulletUl = document.getElementById('feedbackBulletList');
+            bulletUl.innerHTML = '';
+            bullets.forEach(b => {
+                const li = document.createElement('li');
+                li.className = 'flex items-start space-x-2.5 bg-white p-3 rounded-xl border border-stone-200/80 shadow-2xs';
+                li.innerHTML = `<span class="text-tcssh-navy font-black mt-0.5">•</span><span class="flex-1">${b}</span>`;
+                bulletUl.appendChild(li);
+            });
+
+            const corrWrap = document.getElementById('correctionListWrap');
+            const corrList = document.getElementById('correctionList');
+            corrList.innerHTML = '';
+            if (gradeData.corrections && gradeData.corrections.length > 0) {
+                corrWrap.classList.remove('hidden');
+                gradeData.corrections.forEach(item => {
+                    const li = document.createElement('li');
+                    li.className = 'flex items-start space-x-2 bg-tcssh-pink/5 p-2.5 rounded-xl border border-tcssh-pink/20';
+                    li.innerHTML = `<span class="text-tcssh-pink font-black">▸</span><span>${item}</span>`;
+                    corrList.appendChild(li);
+                });
+            } else {
+                corrWrap.classList.add('hidden');
+            }
+
+            document.getElementById('referenceAnswerText').textContent = q.reference;
+            const rulesHtml = q.blindSpots.map(r => `<div class="flex items-start space-x-1.5 mb-1"><span>${r}</span></div>`).join('');
+            document.getElementById('teacherRuleReminder').innerHTML = rulesHtml;
+
+            const nextBtnText = document.getElementById('nextBtnText');
+            if (currentIndex === quizOrder.length - 1) {
+                nextBtnText.textContent = `查看 ${quizOrder.length} 題雷達圖診斷證明`;
+            } else {
+                nextBtnText.textContent = `下一題 (${currentIndex + 2} / ${quizOrder.length})`;
+            }
+
+            lucide.createIcons();
+        }
+
+        function retryCurrentQuestion() {
+            const answerInput = document.getElementById('answerInput');
+            answerInput.disabled = false;
+            document.getElementById('feedbackCard').classList.add('hidden');
+            document.getElementById('submitBtnContainer').classList.remove('hidden');
+            answerInput.focus();
+        }
+
+        function nextQuestion() {
+            if (currentIndex < quizOrder.length - 1) {
+                currentIndex++;
+                loadQuestion();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            } else {
+                showFinalDiagnosticReport();
+            }
+        }
+
+        // ==========================================
+        // 7. 最終診斷證明：五向度雷達圖 ＆ 兩張圖片下載
+        // ==========================================
+        const RADAR_DIMENSIONS = [
+            { key: 'spelling', label: '拼字精準度', desc: '單字拼寫、大小寫與詞形' },
+            { key: 'collocation', label: '語塊與搭配', desc: 'Lexical Chunks 與介系詞搭配' },
+            { key: 'nounsAndArticles', label: '單複數與冠詞', desc: '可數複數 s 與不可數名詞' },
+            { key: 'tenseAndVoice', label: '時態與語態', desc: '完成式、使役被動與被動不定詞' },
+            { key: 'syntaxAndOrder', label: '句構與詞序', desc: '分詞構句、雙重比較級與對比句' }
+        ];
+
+        function calculateRadarAverages() {
+            const sums = { spelling: 0, collocation: 0, nounsAndArticles: 0, tenseAndVoice: 0, syntaxAndOrder: 0 };
+            const count = studentResults.length || 1;
+            studentResults.forEach(r => {
+                const d = r.dimensionScores || {};
+                RADAR_DIMENSIONS.forEach(dim => {
+                    sums[dim.key] += (typeof d[dim.key] === 'number' ? d[dim.key] : r.score);
+                });
+            });
+            const avgs = {};
+            RADAR_DIMENSIONS.forEach(dim => {
+                avgs[dim.key] = Math.round(sums[dim.key] / count);
+            });
+            return avgs;
+        }
+
+        function renderRadarChartSVG(dimScores) {
+            const size = 300;
+            const center = size / 2;
+            const radius = 98;
+            const totalAxes = RADAR_DIMENSIONS.length;
+
+            let minKey = RADAR_DIMENSIONS[0].key;
+            let minVal = 999;
+            RADAR_DIMENSIONS.forEach(d => {
+                if (dimScores[d.key] < minVal) {
+                    minVal = dimScores[d.key];
+                    minKey = d.key;
+                }
+            });
+            const weakestDimObj = RADAR_DIMENSIONS.find(d => d.key === minKey);
+            const badge = document.getElementById('weakestDimensionBadge');
+            if (minVal >= 95) {
+                badge.textContent = '🌟 五大向度均衡優異！';
+                badge.className = 'inline-flex items-center px-3 py-1 rounded-full text-xs font-black bg-tcssh-green/15 text-tcssh-green';
+            } else {
+                badge.textContent = `⚠️ 最需加強痛點：${weakestDimObj.label} (${minVal}分)`;
+                badge.className = 'inline-flex items-center px-3 py-1 rounded-full text-xs font-black bg-tcssh-pink/15 text-tcssh-pink';
+            }
+
+            const getPoint = (index, valuePercent) => {
+                const angle = (Math.PI * 2 * index) / totalAxes - Math.PI / 2;
+                const r = (valuePercent / 100) * radius;
+                return {
+                    x: center + r * Math.cos(angle),
+                    y: center + r * Math.sin(angle)
+                };
+            };
+
+            let gridPolygons = '';
+            [20, 40, 60, 80, 100].forEach(level => {
+                const pts = RADAR_DIMENSIONS.map((_, idx) => {
+                    const p = getPoint(idx, level);
+                    return `${p.x.toFixed(1)},${p.y.toFixed(1)}`;
+                }).join(' ');
+                const fill = level === 100 ? 'rgba(255,255,255,0.7)' : 'none';
+                gridPolygons += `<polygon points="${pts}" fill="${fill}" stroke="#EAE3D2" stroke-width="1.5" />`;
+            });
+
+            let axesLines = '';
+            let labelsSvg = '';
+            RADAR_DIMENSIONS.forEach((dim, idx) => {
+                const endPt = getPoint(idx, 100);
+                axesLines += `<line x1="${center}" y1="${center}" x2="${endPt.x.toFixed(1)}" y2="${endPt.y.toFixed(1)}" stroke="#EAE3D2" stroke-width="1.5" stroke-dasharray="3,3" />`;
+
+                const labelPt = getPoint(idx, 127);
+                const isWeakest = dim.key === minKey && minVal < 90;
+                const textColor = isWeakest ? '#EE5276' : '#1E3A6D';
+                labelsSvg += `
+                    <text x="${labelPt.x.toFixed(1)}" y="${(labelPt.y - 5).toFixed(1)}" text-anchor="middle" dominant-baseline="middle" fill="${textColor}" font-size="12.5" font-weight="900">
+                        ${dim.label}
+                    </text>
+                    <text x="${labelPt.x.toFixed(1)}" y="${(labelPt.y + 11).toFixed(1)}" text-anchor="middle" dominant-baseline="middle" fill="${isWeakest ? '#EE5276' : '#6B7280'}" font-size="11" font-weight="800">
+                        ${dimScores[dim.key]}分
+                    </text>
+                `;
+            });
+
+            const dataPointsStr = RADAR_DIMENSIONS.map((dim, idx) => {
+                const val = Math.max(15, dimScores[dim.key] || 0);
+                const p = getPoint(idx, val);
+                return `${p.x.toFixed(1)},${p.y.toFixed(1)}`;
+            }).join(' ');
+
+            let dataDots = '';
+            RADAR_DIMENSIONS.forEach((dim, idx) => {
+                const val = Math.max(15, dimScores[dim.key] || 0);
+                const p = getPoint(idx, val);
+                const isWeakest = dim.key === minKey && minVal < 90;
+                dataDots += `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${isWeakest ? 6 : 4.5}" fill="${isWeakest ? '#EE5276' : '#1E3A6D'}" stroke="#FFFFFF" stroke-width="2" />`;
+            });
+
+            document.getElementById('radarChartContainer').innerHTML = `
+                <svg viewBox="0 0 ${size} ${size}" class="w-full h-full overflow-visible">
+                    ${gridPolygons}
+                    ${axesLines}
+                    <polygon points="${dataPointsStr}" fill="rgba(107, 184, 230, 0.32)" stroke="#1E3A6D" stroke-width="2.5" />
+                    ${dataDots}
+                    ${labelsSvg}
+                </svg>
+            `;
+
+            const legendContainer = document.getElementById('radarScoreLegend');
+            legendContainer.innerHTML = '';
+            RADAR_DIMENSIONS.forEach(dim => {
+                const score = dimScores[dim.key];
+                const isWeak = dim.key === minKey && minVal < 90;
+                const barColor = score >= 90 ? 'bg-tcssh-green' : (score >= 75 ? 'bg-tcssh-blue' : 'bg-tcssh-pink');
+                const item = document.createElement('div');
+                item.className = `p-2.5 rounded-xl bg-white border ${isWeak ? 'border-tcssh-pink ring-2 ring-tcssh-pink/15' : 'border-tcssh-border'}`;
+                item.innerHTML = `
+                    <div class="flex justify-between items-center text-sm font-black mb-1">
+                        <span class="${isWeak ? 'text-tcssh-pink' : 'text-tcssh-navy'}">${dim.label} ${isWeak ? '⚠️' : ''}</span>
+                        <span class="text-stone-700">${score} / 100</span>
+                    </div>
+                    <div class="w-full h-2 bg-stone-100 rounded-full overflow-hidden mb-1">
+                        <div class="${barColor} h-full rounded-full transition-all duration-500" style="width: ${score}%"></div>
+                    </div>
+                    <div class="text-[11px] font-bold text-stone-400">${dim.desc}</div>
+                `;
+                legendContainer.appendChild(item);
+            });
+        }
+
+        async function showFinalDiagnosticReport() {
+            document.getElementById('quizActiveArea').classList.add('hidden');
+            document.getElementById('reportScreen').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            const totalScore = studentResults.reduce((acc, r) => acc + r.score, 0);
+            const avgScore = Math.round(totalScore / studentResults.length);
+            const hintsCount = studentResults.filter(r => r.hintUsed).length;
+            const radarAverages = calculateRadarAverages();
+
+            const modeLabelMap = {
+                RANDOM_5: '全範圍隨機 5 題特訓',
+                RANDOM_ALL: '全範圍 10 題隨機挑戰',
+                L07: 'L07 課次專練',
+                L08: 'L08 課次專練',
+                L09: 'L09 課次專練'
+            };
+            const modeText = modeLabelMap[currentPracticeMode] || '期末考練習';
+            const timeStr = new Date().toLocaleString('zh-TW', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+            const studentInfoPrefix = `班級：${studentProfile.className} ｜ 座號：${studentProfile.seatNumber} ｜ 姓名：${studentProfile.studentName}`;
+
+            document.getElementById('reportStudentMeta').textContent = `${studentInfoPrefix} ｜ 題組：${modeText}（${timeStr}）`;
+            document.getElementById('reportStudentMetaPart2').textContent = `${studentProfile.className}班 ${studentProfile.seatNumber}號 ${studentProfile.studentName} ｜ ${modeText} ｜ 平均：${avgScore} 分`;
+            document.getElementById('reportScoreLabel').textContent = `${studentResults.length} 題平均得分`;
+            document.getElementById('finalAvgScore').textContent = avgScore;
+            document.getElementById('reportHintSummary').textContent = `求救提示：${hintsCount} / ${studentResults.length} 題`;
+            document.getElementById('sheetSyncStatus').classList.add('hidden');
+
+            renderQuestionReviewList();
+
+            document.getElementById('diagnosticLoading').classList.remove('hidden');
+            document.getElementById('diagnosticContent').classList.add('hidden');
+
+            const summaryInput = studentResults.map((r, idx) => `
+第 ${idx + 1} 題 (${r.lesson} 題庫#${r.questionId})：${r.chinese}
+- 標準答案：${r.reference}
+- 學生作答：${r.studentAnswer}
+- 得分：${r.score} (使用提示：${r.hintUsed ? '是' : '否'})
+- 單題勘誤：${r.corrections.join('；') || '無明顯錯誤'}
+`).join('\n');
+
+            const diagSystemPrompt = `你是一位經驗豐富的臺中二中英文科老師。高一學生剛完成了 115-1 期末考英文翻譯練習。
+請根據學生這幾題的實際作答表現、錯字與五向度得分，撰寫一份專屬的「期末考翻譯條列式診斷證明」。
+請全部採用「條列式重點」呈現，讓學生在手機上一目了然知道自己最容易錯哪裡。`;
+
+            const payload = {
+                contents: [{ parts: [{ text: summaryInput }] }],
+                systemInstruction: { parts: [{ text: diagSystemPrompt }] },
+                generationConfig: {
+                    responseMimeType: "application/json",
+                    responseSchema: {
+                        type: "OBJECT",
+                        properties: {
+                            overallBullets: {
+                                type: "ARRAY",
+                                items: { type: "STRING" }
+                            },
+                            topWeaknesses: {
+                                type: "ARRAY",
+                                items: {
+                                    type: "OBJECT",
+                                    properties: {
+                                        category: { type: "STRING" },
+                                        advice: { type: "STRING" }
+                                    },
+                                    propertyOrdering: ["category", "advice"]
+                                }
+                            },
+                            examChecklist: {
+                                type: "ARRAY",
+                                items: { type: "STRING" }
+                            }
+                        },
+                        propertyOrdering: ["overallBullets", "topWeaknesses", "examChecklist"]
+                    }
+                }
+            };
+
+            try {
+                if (avgScore === 100) {
+                    finalDiagnosisData = {
+                        overallBullets: [
+                            "🏆 太出色了！您在本回期末考翻譯練習中全數獲得滿分，五大向度皆為 100 分。",
+                            "✅ 不論是使役被動、雙重比較級、分詞構句，還是 Lexical Chunks 語塊搭配皆完全掌握。",
+                            "💡 考前只需再快速瀏覽下方確認清單，期末考手寫翻譯一定能穩拿滿分！"
+                        ],
+                        topWeaknesses: [
+                            { category: "考前滿分維持秘訣：細節零失誤", advice: "在期末考手寫卷上，請維持今天的精準度，特別留意句首大寫、逗號位置以及名詞單複數。" },
+                            { category: "三大課次高頻句型總複習", advice: "持續熟記 have + O + Vpp、The more..., the more likely it is to... 以及 whereas 對比子句。" }
+                        ],
+                        examChecklist: [
+                            "has had her car repaired (現在完成式 + 使役被動)",
+                            "how to deal with / what to do with (疑問詞不可混用)",
+                            "Facing future challenges, ... feel lost (主動分詞構句)",
+                            "the more likely it is to be slowed down (比較級語序)",
+                            "avoid hanging out with... into trouble (avoid + V-ing)",
+                            "A lack of honesty destroys..., causing... and making..."
+                        ]
+                    };
+                } else {
+                    const resJson = await callGeminiWithRetry(payload);
+                    const rawText = resJson?.candidates?.[0]?.content?.parts?.[0]?.text;
+                    finalDiagnosisData = JSON.parse(rawText);
+                }
+            } catch (e) {
+                finalDiagnosisData = {
+                    overallBullets: [
+                        "📌 您已完成本回期末考翻譯特訓！上方雷達圖已標示您的五大向度得分。",
+                        "⚠️ 請特別留意高一最常扣分的「動詞後接 V-ing 或原形動詞（如 avoid + V-ing、suggest + VR）」。",
+                        "⚠️ 被動語態（repaired, fixed, to be slowed down, can be reduced）是本次三大課次核心考點。"
+                    ],
+                    topWeaknesses: [
+                        { category: "語塊與動詞搭配 (Collocation)", advice: "切記 avoid 後接 V-ing、suggest 後接原形動詞（不可接 sb to VR）、deal with 搭配 how 而 do with 搭配 what。" },
+                        { category: "句構與詞序 (Syntax & Order)", advice: "注意雙重比較級後半句語序（the more likely it is to...），以及分詞構句前後主詞一致與並列對稱（causing... and making...）。" },
+                        { category: "關鍵單字拼字與單複數 (Spelling & Nouns)", advice: "務必再次手寫確認 graffiti、pursue、electricity、misunderstandings 的拼法，以及 trouble、research、honesty 不可數用法。" }
+                    ],
+                    examChecklist: [
+                        "have + O + Vpp（請人修車：repaired / fixed）",
+                        "avoid + V-ing（avoid hanging out with）",
+                        "suggest + S + (should) VR（不可用 suggest sb to VR）",
+                        "the more likely it is to be slowed down（比較級語序）",
+                        "keep their thoughts to themselves（反身代名詞一致）",
+                        "A lack of honesty（名詞片語作主詞需加 of）"
+                    ]
+                };
+            }
+
+            renderRadarChartSVG(radarAverages);
+            renderDiagnosticContent(finalDiagnosisData);
+            trySyncToGoogleSheet(avgScore, hintsCount, radarAverages, modeText);
+        }
+
+        function renderDiagnosticContent(diag) {
+            document.getElementById('diagnosticLoading').classList.add('hidden');
+            document.getElementById('diagnosticContent').classList.remove('hidden');
+
+            const overallUl = document.getElementById('diagOverallBullets');
+            overallUl.innerHTML = '';
+            (diag.overallBullets || []).forEach(b => {
+                const li = document.createElement('li');
+                li.className = 'flex items-start space-x-2 bg-white p-3 rounded-xl border border-stone-200/80';
+                li.innerHTML = `<span class="text-tcssh-pink font-black">•</span><span>${b}</span>`;
+                overallUl.appendChild(li);
+            });
+
+            const cardsContainer = document.getElementById('diagWeaknessCards');
+            cardsContainer.innerHTML = '';
+            (diag.topWeaknesses || []).forEach((w, idx) => {
+                const colors = [
+                    'border-l-4 border-l-tcssh-pink bg-white',
+                    'border-l-4 border-l-tcssh-navy bg-white',
+                    'border-l-4 border-l-tcssh-green bg-white'
+                ];
+                const div = document.createElement('div');
+                div.className = `p-4 rounded-xl border border-tcssh-border shadow-2xs ${colors[idx % colors.length]}`;
+                div.innerHTML = `
+                    <div class="text-base font-black text-tcssh-navy mb-1">痛點提醒 ${idx + 1}：${w.category}</div>
+                    <p class="text-sm sm:text-base font-bold text-stone-600 leading-relaxed">${w.advice}</p>
+                `;
+                cardsContainer.appendChild(div);
+            });
+
+            const checklistContainer = document.getElementById('diagChecklist');
+            checklistContainer.innerHTML = '';
+            (diag.examChecklist || []).forEach(item => {
+                const div = document.createElement('div');
+                div.className = 'flex items-start space-x-2 bg-white p-3 rounded-xl border border-tcssh-pink/20';
+                div.innerHTML = `<span class="text-tcssh-pink font-black">✓</span><span>${item}</span>`;
+                checklistContainer.appendChild(div);
+            });
+
+            lucide.createIcons();
+        }
+
+        function renderQuestionReviewList() {
+            const container = document.getElementById('questionReviewList');
+            container.innerHTML = '';
+
+            studentResults.forEach((r, idx) => {
+                const scoreBadgeColor = r.score >= 90 ? 'bg-tcssh-green text-white' : (r.score >= 70 ? 'bg-tcssh-navy text-white' : 'bg-tcssh-pink text-white');
+                const bulletHtml = (r.feedbackBullets || []).map(b => `<li class="flex items-start space-x-1.5"><span>•</span><span>${b}</span></li>`).join('');
+                const card = document.createElement('div');
+                card.className = 'p-4 sm:p-5 rounded-2xl bg-[#FCF9F2] border border-tcssh-border space-y-2.5';
+                card.innerHTML = `
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-sm font-black text-tcssh-navy">第 ${idx + 1} 題 (${r.lesson} 題庫 #${r.questionId}) ${r.hintUsed ? '<span class="ml-1 text-xs text-tcssh-pink bg-tcssh-pink/10 px-2 py-0.5 rounded-md">曾用語塊提示</span>' : ''}</span>
+                        <span class="px-2.5 py-0.5 rounded-lg text-sm font-black ${scoreBadgeColor}">${r.score} 分</span>
+                    </div>
+                    <div class="text-base font-extrabold text-stone-900">${r.chinese}</div>
+                    <div class="text-sm sm:text-base font-bold text-stone-600 bg-white p-3 rounded-xl border border-stone-200">
+                        <span class="text-xs font-extrabold text-stone-400 block mb-0.5">您的作答：</span>
+                        ${r.studentAnswer}
+                    </div>
+                    <div class="text-sm sm:text-base font-bold text-tcssh-navy bg-tcssh-navy/5 p-3 rounded-xl">
+                        <span class="text-xs font-extrabold text-tcssh-navy/70 block mb-0.5">標準答案：</span>
+                        ${r.reference}
+                    </div>
+                    <div class="text-sm font-bold text-stone-700 pt-1">
+                        <div class="text-xs font-extrabold text-tcssh-pink mb-1">💬 AI 條列批改：</div>
+                        <ul class="space-y-1 pl-1">${bulletHtml}</ul>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // ==========================================
+        // 8. 下載診斷證明圖片檔 (分為圖1雷達痛點、圖2明細)
+        // ==========================================
+        async function captureElementAsPng(elementId, fileSuffix) {
+            const captureEl = document.getElementById(elementId);
+            if (!captureEl || typeof html2canvas === 'undefined') {
+                throw new Error('圖片產生器尚未就緒');
+            }
+
+            const canvas = await html2canvas(captureEl, {
+                scale: 2,
+                useCORS: true,
+                backgroundColor: '#FFFFFF',
+                logging: false
+            });
+
+            const avg = document.getElementById('finalAvgScore').textContent;
+            const link = document.createElement('a');
+            link.download = `二中期末考翻譯診斷_${studentProfile.className}_${studentProfile.seatNumber}_${studentProfile.studentName}_${currentPracticeMode}_${avg}分_${fileSuffix}.png`;
+            link.href = canvas.toDataURL('image/png');
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        async function downloadSingleReportImage(partNum) {
+            const isPart1 = partNum === 1;
+            const btn = document.getElementById(isPart1 ? 'downloadPart1Btn' : 'downloadPart2Btn');
+            const btnText = document.getElementById(isPart1 ? 'downloadPart1Text' : 'downloadPart2Text');
+            const targetId = isPart1 ? 'reportPart1Capture' : 'reportPart2Capture';
+            const suffix = isPart1 ? '1_雷達圖與痛點分析' : '2_確認清單與作答明細';
+
+            const originalText = btnText.textContent;
+            btn.disabled = true;
+            btnText.textContent = '正在產生圖片...';
+
+            try {
+                await captureElementAsPng(targetId, suffix);
+                showToast(`已下載第 ${partNum} 張診斷圖片！`);
+            } catch (err) {
+                console.error('產生圖片失敗:', err);
+                showToast('下載圖片失敗，請直接手機截圖保存');
+            } finally {
+                btn.disabled = false;
+                btnText.textContent = originalText;
+            }
+        }
+
+        async function downloadBothReportImages() {
+            const btn = document.getElementById('downloadBothBtn');
+            const btnText = document.getElementById('downloadBothText');
+            const originalText = btnText.textContent;
+
+            btn.disabled = true;
+            btnText.textContent = '正在產生第 1 / 2 張圖...';
+
+            try {
+                await captureElementAsPng('reportPart1Capture', '1_雷達圖與痛點分析');
+                btnText.textContent = '正在產生第 2 / 2 張圖...';
+                await new Promise(res => setTimeout(res, 450));
+                await captureElementAsPng('reportPart2Capture', '2_確認清單與作答明細');
+                showToast('已成功下載兩張診斷圖片！');
+            } catch (err) {
+                console.error('產生圖片失敗:', err);
+                showToast('下載圖片失敗，請嘗試點擊上方單張下載按鈕');
+            } finally {
+                btn.disabled = false;
+                btnText.textContent = originalText;
+            }
+        }
+
+        // ==========================================
+        // 9. Google Apps Script (GAS) 試算表自動回傳模組
+        // ==========================================
+        async function trySyncToGoogleSheet(avgScore, hintsCount, radarAverages, modeText) {
+            const gasUrl = getActiveGasUrl();
+            if (!gasUrl) return;
+
+            const payload = {
+                timestamp: new Date().toISOString(),
+                className: studentProfile.className,
+                seatNumber: studentProfile.seatNumber,
+                studentName: studentProfile.studentName,
+                practiceMode: modeText,
+                questionCount: studentResults.length,
+                averageScore: avgScore,
+                hintsUsed: hintsCount,
+                radarScores: radarAverages || {},
+                diagnosticSummary: (finalDiagnosisData?.overallBullets || []).join(' | '),
+                details: studentResults
+            };
+
+            try {
+                await fetch(gasUrl, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify(payload)
+                });
+                document.getElementById('sheetSyncStatus').classList.remove('hidden');
+                showToast('成績與雷達圖數據已自動同步至老師的試算表！');
+            } catch (err) {
+                console.warn('Google Sheet 同步略過:', err);
+            }
+        }
+
+        // 初始化頁面
+        window.addEventListener('DOMContentLoaded', () => {
+            selectLearnLesson('L07');
+            lucide.createIcons();
+        });
+    </script>
+</body>
+</html>
